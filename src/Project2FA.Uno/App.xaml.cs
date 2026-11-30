@@ -12,7 +12,6 @@ using Project2FA.ViewModels;
 using Uno.UI.HotDesign;
 #endif
 using UNOversal;
-using UNOversal.DryIoc;
 using UNOversal.Helpers;
 using UNOversal.Ioc;
 using UNOversal.Navigation;
@@ -207,15 +206,8 @@ namespace Project2FA.UnoApp
         private void Current_Activated(object sender, WindowActivatedEventArgs e)
         {
             // reference https://github.com/unoplatform/uno/discussions/17625#discussioncomment-10114134
-#if WINDOWS
-    // For WinUI, use WindowActivationState
-    if (e.WindowActivationState == WindowActivationState.CodeActivated ||
-        e.WindowActivationState == WindowActivationState.PointerActivated)
-#else
-            // You can check it on other platforms with Windows.UI.Core.CoreWindowActivationState
-            if (e.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.CodeActivated ||
-                e.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.PointerActivated)
-#endif
+            if (e.WindowActivationState == WindowActivationState.CodeActivated ||
+                e.WindowActivationState == WindowActivationState.PointerActivated)
             {
                 // Focused
                 if (_focusLostTimer == null)
@@ -393,9 +385,6 @@ namespace Project2FA.UnoApp
             global::Uno.UI.Adapter.Microsoft.Extensions.Logging.LoggingAdapter.Initialize();
 #endif
 #endif
-#if __IOS__ || __ANDROID__
-            global::Uno.UI.FeatureConfiguration.Style.ConfigureNativeFrameNavigation();
-#endif
         }
 
         public override void RegisterTypes(IContainerRegistry container)
@@ -429,6 +418,7 @@ namespace Project2FA.UnoApp
             container.RegisterForNavigation<LoginPage, LoginPageViewModel>();
             container.RegisterForNavigation<FileActivationPage, FileActivationPageViewModel>();
             container.RegisterForNavigation<WelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigation<LoadLocalViewWelcomePage, WelcomePageViewModel>();
             container.RegisterForNavigation<AccountCodePage, AccountCodePageViewModel>();
             container.RegisterForNavigation<NewDataFilePage, NewDataFilePageViewModel>();
             container.RegisterForNavigation<UseDataFilePage, UseDataFilePageViewModel>();

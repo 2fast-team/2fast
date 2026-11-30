@@ -5,7 +5,6 @@
     xmlns:local="using:Project2FA.Uno.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:ctwc="using:CommunityToolkit.WinUI.Controls"
     xmlns:lottie="using:CommunityToolkit.WinUI.Lottie"
     xmlns:utu="using:Uno.Toolkit.UI"
     xmlns:strings="using:Project2FA.Strings"
@@ -154,33 +153,28 @@
                         HorizontalAlignment="Center"/>
                 </StackPanel>
             </ScrollViewer>
-            <ctwc:SwitchPresenter 
-                TargetType="x:Boolean"
-                Value="{x:Bind ViewModel.ShowError, Mode=OneWay}">
-                <ctwc:Case Value="True">
-                    <Grid
-                        Background="{ThemeResource TranslucentBackgroundHighBrush}">
-                        <StackPanel>
-                            <AnimatedVisualPlayer 
-                                MaxHeight="120"
-                                x:Name="LottiePlayer" 
-                                PlaybackRate="0.5"
-                                AutoPlay="True">
-                                <lottie:LottieVisualSource  
+            <Grid
+                Visibility="{x:Bind ViewModel.ErrorVisibility, Mode=OneWay}"
+                Background="{ThemeResource TranslucentBackgroundHighBrush}">
+                <StackPanel>
+                    <AnimatedVisualPlayer
+                        MaxHeight="120"
+                        x:Name="LottiePlayer"
+                        PlaybackRate="0.5"
+                        AutoPlay="True">
+                        <lottie:LottieVisualSource
                         UriSource="ms-appx:///Assets/AnimatedVisuals/3932-error-cross.json"/>
-                            </AnimatedVisualPlayer>
-                            <TextBlock 
+                    </AnimatedVisualPlayer>
+                    <TextBlock
                         Text="{x:Bind ViewModel.ErrorText,Mode=OneWay}" 
                         TextWrapping="WrapWholeWords"/>
-                            <Button 
+                    <Button
                         Content="{x:Bind strings:Resources.Confirm}" 
                         Command="{x:Bind ViewModel.ConfirmErrorCommand}"
                         Style="{StaticResource AccentButtonStyle}"
                         HorizontalAlignment="Center"/>
-                        </StackPanel>
-                    </Grid>
-                </ctwc:Case>
-            </ctwc:SwitchPresenter>
+                </StackPanel>
+            </Grid>
         </Grid>
 
     </Grid>

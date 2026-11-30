@@ -7,7 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:unocontrols="using:Project2FA.Controls"
     xmlns:ui="using:CommunityToolkit.WinUI"
-    xmlns:utu="clr-namespace:Uno.Toolkit.UI;assembly=Uno.Toolkit.WinUI"
+    xmlns:utu="using:Uno.Toolkit.UI"
     xmlns:models="using:Project2FA.Repository.Models"
     xmlns:viewmodels="using:Project2FA.ViewModels"
     xmlns:markdown="using:Symptum.UI.Markdown"

@@ -1,0 +1,150 @@
+﻿<Page
+    x:Class="Project2FA.UWP.Views.CreateNewWebDAVViewWelcomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Project2FA.UWP.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:strings="using:Project2FA.Strings"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:animations="using:CommunityToolkit.WinUI.Animations"
+    xmlns:ui="using:CommunityToolkit.WinUI"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <Page.Resources>
+        <Style x:Key="PanelStyle"
+               TargetType="StackPanel">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Spacing" Value="8" />
+            <Setter Property="animations:Implicit.HideAnimations" Value="{StaticResource ShowTransitions}" />
+        </Style>
+
+        <animations:ImplicitAnimationSet x:Name="ShowTransitions">
+            <animations:OffsetAnimation EasingMode="EaseOut"
+                                        From="0,24,0"
+                                        To="0"
+                                        Duration="0:0:0.4" />
+            <animations:OpacityAnimation EasingMode="EaseOut"
+                                         From="0"
+                                         To="1"
+                                         Duration="0:0:0.2" />
+        </animations:ImplicitAnimationSet>
+        <animations:ImplicitAnimationSet x:Name="HideTransitions">
+            <animations:OffsetAnimation EasingMode="EaseOut"
+                                        From="0"
+                                        To="0,24,0"
+                                        Duration="0:0:0.2" />
+            <animations:OpacityAnimation EasingMode="EaseOut"
+                                         From="1"
+                                         To="0"
+                                         Duration="0:0:0.1" />
+        </animations:ImplicitAnimationSet>
+    </Page.Resources>
+
+
+    <Grid>
+        <ScrollViewer Margin="0,40,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12,0,12,0">
+                <TextBlock
+                    TextWrapping="Wrap" 
+                    Text="~NewDatafileContentDialogCreateInfo.Text"
+                    x:Uid="NewDatafileContentDialogCreateInfo"
+                    FontSize="16" 
+                    Margin="0,10,0,10"/>
+                <TextBox 
+                    x:Uid="UseDatafileContentDialogWDServerAddress"
+                    Header="~UseDatafileContentDialogWDServerAddress.Header"
+                    PlaceholderText="https://..."
+                    InputScope="Url"
+                    Text="{x:Bind ViewModel.NewFileViewModel.ServerAddress, Mode=TwoWay}"
+                    Margin="0,0,0,20"/>
+
+                <Button 
+                    Margin="0,0,0,20"
+                    Style="{StaticResource AccentButtonStyle}"
+                    HorizontalAlignment="Center"
+                    Command="{x:Bind ViewModel.NewFileViewModel.CheckServerAddressCommand}">#Check server adress</Button>
+
+                <controls:Segmented x:Name="segmentedControl"
+                            Visibility="{x:Bind ViewModel.NewFileViewModel.IsWebDAVServerAddressValid, Converter={StaticResource VisibleWhenTrueConverter}, Mode=OneWay}"
+                            HorizontalAlignment="Stretch"
+                            SelectedIndex="0">
+                    <controls:SegmentedItem Content="#modern login"
+                                    Icon="{ui:FontIcon Glyph=&#xE794;}"
+                                    Tag="modern" />
+                    <controls:SegmentedItem Content="#legacy login"
+                                    Icon="{ui:FontIcon Glyph=&#xE621;}"
+                                    Tag="legacy" />
+                </controls:Segmented>
+                <controls:SwitchPresenter 
+                    Value="{Binding SelectedItem.Tag, ElementName=segmentedControl}"
+                    Visibility="{x:Bind ViewModel.NewFileViewModel.IsWebDAVServerAddressValid, Mode=OneWay}">
+                    <controls:Case Value="modern">
+                        <StackPanel animations:Implicit.HideAnimations="{StaticResource HideTransitions}"
+                            animations:Implicit.ShowAnimations="{StaticResource ShowTransitions}"
+                            Style="{StaticResource PanelStyle}">
+                            <Button Command="{x:Bind ViewModel.NewFileViewModel.WebDAVFlowLoginCommand}">#login</Button>
+                        </StackPanel>
+                    </controls:Case>
+                    <controls:Case Value="legacy">
+                        <StackPanel animations:Implicit.HideAnimations="{StaticResource HideTransitions}"
+                            animations:Implicit.ShowAnimations="{StaticResource ShowTransitions}"
+                            Style="{StaticResource PanelStyle}">
+                            <TextBox 
+                    x:Name="TB_Username"
+                    x:Uid="UseDatafileContentDialogWDUsername"
+                    Header="~UseDatafileContentDialogWDUsername.Header" 
+                    InputScope="Default"
+                    Text="{x:Bind ViewModel.NewFileViewModel.Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Margin="0,0,0,20"/>
+
+                            <Grid Margin="0,0,0,32">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition  Width="auto"/>
+                                </Grid.ColumnDefinitions>
+                                <PasswordBox
+                        x:Name="PB_WebDAVPassword"
+                        x:Uid="Password"
+                        Header="~Password.Header" 
+                        InputScope="Password"
+                        Password="{x:Bind ViewModel.NewFileViewModel.WebDAVPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <HyperlinkButton
+                        Grid.Column="1"
+                        Height="36"
+                        Width="48"
+                        Padding="4,4,4,4"
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.ToolTipShowHelp}"
+                        VerticalAlignment="Bottom">
+                                    <FontIcon
+                            FontSize="20"
+                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                            Glyph="&#xE946;"/>
+                                </HyperlinkButton>
+                            </Grid>
+
+                            <Button
+                    x:Name="UseDatafileContentDialogWDLogin"
+                    x:Uid="UseDatafileContentDialogWDLogin" 
+                    MaxWidth="200"
+                    Content="~UseDatafileContentDialogWDLogin.Content" 
+                    Style="{StaticResource AccentButtonStyle}"
+                    HorizontalAlignment="Center"
+                    Command="{x:Bind ViewModel.NewFileViewModel.WebDAVLoginCommand}" />
+                        </StackPanel>
+                    </controls:Case>
+
+                </controls:SwitchPresenter>
+
+
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

@@ -20,7 +20,7 @@ namespace Project2FA.Uno.Droid
             ConfigurationChanges = global::Uno.UI.ActivityHelper.AllConfigChanges,
             WindowSoftInputMode = SoftInput.AdjustPan | SoftInput.StateHidden
         )]
-    public class MainActivity : Microsoft.UI.Xaml.ApplicationActivity
+    public class MainActivity : global::Uno.UI.Runtime.Android.ApplicationActivity
     {
         public static MainActivity Instance { get; private set; }
         protected override void OnCreate(Bundle? savedInstanceState)

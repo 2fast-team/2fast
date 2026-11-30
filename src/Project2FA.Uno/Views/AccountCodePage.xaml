@@ -7,9 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:wctc="using:CommunityToolkit.WinUI.Controls"
     xmlns:utu="using:Uno.Toolkit.UI"
-    xmlns:toolkit="using:Uno.UI.Toolkit"
     xmlns:models="using:Project2FA.Repository.Models"
-    xmlns:animations="using:CommunityToolkit.WinUI.Animations"
     xmlns:unocontrols="using:Project2FA.Controls"
     xmlns:strings="using:Project2FA.Strings"
     xmlns:helpers="using:Project2FA.Helpers"
@@ -730,10 +728,7 @@ Placement="Bottom">
                         <FontIcon FontSize="28" Glyph="&#xE710;"/>
                     </AppBarButton.Icon>
                     <AppBarButton.Flyout>
-                        <MenuFlyout 
-                            UseNativePopup="True" 
-                            toolkit:MenuFlyoutExtensions.CancelTextIosOverride="{x:Bind strings:Resources.ButtonTextCancel}"
-                            Placement="Top">
+                        <MenuFlyout Placement="Top">
                             <MenuFlyoutItem 
                                 x:Uid="AccountCodePageAddCamera"
                                 Command="{x:Bind ViewModel.CameraCommand}"
@@ -838,7 +833,6 @@ Placement="Bottom">
 
                 <!--<ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
-                        <Setter Property="animations:Implicit.Animations" Value="{StaticResource ImplicitOffset}"/>
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         <Setter Property="Padding" Value="2,0,2,0"/>
                     </Style>
@@ -861,7 +855,6 @@ Placement="Bottom">
             ItemTemplate="{StaticResource ShimmerTemplate}">
                 <!--<ListView.ItemContainerStyle>
 
-                    <Setter Property="animations:Implicit.Animations" Value="{StaticResource ImplicitOffset}"/>
                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                     <Setter Property="Padding" Value="2,16,20,0"/>
                 </ListView.ItemContainerStyle>-->

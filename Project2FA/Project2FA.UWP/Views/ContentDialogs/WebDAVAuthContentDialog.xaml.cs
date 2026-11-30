@@ -1,6 +1,7 @@
 ﻿using Microsoft.Web.WebView2.Core;
 using Project2FA.ViewModels;
 using System;
+using System.ComponentModel;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -9,6 +10,9 @@ namespace Project2FA.UWP.Views
 {
     public sealed partial class WebDAVAuthContentDialog : ContentDialog
     {
+        private Uri _filteredLoginUri;
+        private bool _webViewInitializationStarted;
+
         public WebDAVAuthContentDialogViewModel ViewModel => DataContext as WebDAVAuthContentDialogViewModel;
 
         public WebDAVAuthContentDialog()
@@ -25,34 +29,57 @@ namespace Project2FA.UWP.Views
                 await InitializeWebView2Async();
             }
 
-            // Watch for mode changes: initialize WebView2 when the user switches to v1
-            ViewModel.PropertyChanged += (s, args) =>
+            ViewModel.PropertyChanged += ViewModel_PropertyChanged;
+        }
+
+        private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(WebDAVAuthContentDialogViewModel.URL)
+                && LoginWebView.CoreWebView2 != null)
             {
-                if (args.PropertyName == nameof(WebDAVAuthContentDialogViewModel.IsFlowV2Inverse)
-                    && LoginWebView.Visibility == Visibility.Visible)
-                {
-                    _ = InitializeWebView2Async();
-                }
-            };
+                NavigateToLoginUrl(ViewModel.URL);
+            }
+            else if (args.PropertyName == nameof(WebDAVAuthContentDialogViewModel.IsFlowV2Inverse)
+                && LoginWebView.Visibility == Visibility.Visible)
+            {
+                _ = InitializeWebView2Async();
+            }
         }
 
         private async System.Threading.Tasks.Task InitializeWebView2Async()
         {
-            await LoginWebView.EnsureCoreWebView2Async();
-            LoginWebView.CoreWebView2.WebResourceRequested -= CoreWebView2_WebResourceRequested;
-
-            // Intercept requests to inject the OCS-APIREQUEST header required by Login Flow v1
-            if (ViewModel?.URL != null)
+            if (_webViewInitializationStarted)
             {
-                LoginWebView.CoreWebView2.AddWebResourceRequestedFilter(
-                    ViewModel.URL.ToString(), CoreWebView2WebResourceContext.All);
+                return;
             }
+
+            _webViewInitializationStarted = true;
+            await LoginWebView.EnsureCoreWebView2Async();
             LoginWebView.CoreWebView2.WebResourceRequested += CoreWebView2_WebResourceRequested;
+            NavigateToLoginUrl(ViewModel?.URL);
+        }
+
+        private void NavigateToLoginUrl(Uri url)
+        {
+            if (_filteredLoginUri != null)
+            {
+                LoginWebView.CoreWebView2.RemoveWebResourceRequestedFilter(
+                    _filteredLoginUri.ToString(), CoreWebView2WebResourceContext.Document);
+            }
+
+            _filteredLoginUri = url;
+            if (url == null)
+            {
+                return;
+            }
+
+            LoginWebView.CoreWebView2.AddWebResourceRequestedFilter(
+                url.ToString(), CoreWebView2WebResourceContext.Document);
+            LoginWebView.Source = url;
         }
 
         private void CoreWebView2_WebResourceRequested(CoreWebView2 sender, CoreWebView2WebResourceRequestedEventArgs args)
         {
-            // Only add the header to document (page) requests, not images/scripts/etc.
             if (args.ResourceContext != CoreWebView2WebResourceContext.Document)
                 return;
 

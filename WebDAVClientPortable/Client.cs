@@ -75,13 +75,7 @@ namespace WebDAVClient
 
         private readonly PropFind _webDAVPropFind;
 
-        private readonly Version HttpVersion = new Version(2, 0);
-
-        /// <summary>
-        /// JSON serializer settings.
-        /// </summary>
-        private static JsonSerializerOptions _jsonSettings = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-
+        private static readonly Version PreferredHttpVersion = new Version(2, 0);
 
         #endregion
 
@@ -186,6 +180,7 @@ namespace WebDAVClient
             };
 
             _client = new HttpClient(_httpClientHandler);
+            ConfigureHttpClient(_client);
             _client.DefaultRequestHeaders.Add("Pragma", "no-cache");
 
             string encoded =
@@ -198,13 +193,29 @@ namespace WebDAVClient
             //_client.DefaultRequestHeaders.Add("OCS-APIRequest", "true");
             _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", encoded);
 
-            _dav = new WebDavSession(_url, _httpClientHandler, HttpVersion)
+            _dav = new WebDavSession(_url, _httpClientHandler, PreferredHttpVersion)
             {
                 Timeout = Timeout.InfiniteTimeSpan
             };
         }
 
         #endregion
+
+        private static void ConfigureHttpClient(HttpClient client)
+        {
+#if NET5_0_OR_GREATER
+            client.DefaultRequestVersion = PreferredHttpVersion;
+            client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+#endif
+        }
+
+        private static void ConfigureHttpRequest(HttpRequestMessage request)
+        {
+#if NET5_0_OR_GREATER
+            request.Version = PreferredHttpVersion;
+            request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+#endif
+        }
 
         #region Settings
 
@@ -351,6 +362,7 @@ namespace WebDAVClient
             {
                 Content = new StringContent(content, UnicodeEncoding.UTF8, "application/xml")
             };
+            ConfigureHttpRequest(request);
 
             HttpResponseMessage response = await _client.SendAsync(request);
 
@@ -479,7 +491,10 @@ namespace WebDAVClient
                 Content = streamContent
             };
 
-            requestMethod.Version = HttpVersion;
+#if !NET5_0_OR_GREATER
+            requestMethod.Version = PreferredHttpVersion;
+#endif
+            ConfigureHttpRequest(requestMethod);
             var result = await _client.SendAsync(requestMethod, cancellationToken);
             return result.IsSuccessStatusCode;
         }
@@ -651,7 +666,7 @@ namespace WebDAVClient
         /// <summary>
         /// Gets the server status.
         /// </summary>
-        /// <param name="serverUrl">The server URL.</param>
+        /// <param name="serverUrl">The Nextcloud/ownCloud URL; deeper paths are reduced to the server installation path.</param>
         /// <param name="ignoreServerCertificateErrors">if set to <c>true</c> [ignore server certificate errors].</param>
         /// <param name="networkCredential">The user credentials.</param>
         /// <returns></returns>
@@ -661,26 +676,8 @@ namespace WebDAVClient
         /// or</exception>
         public static async Task<(Status, HttpStatusCode)> GetServerStatus(string serverUrl, bool ignoreServerCertificateErrors = false, NetworkCredential networkCredential = null)
         {
-            serverUrl = serverUrl.TrimEnd('/');
-            if (serverUrl.EndsWith("owncloud") || serverUrl.EndsWith("nextcloud") || serverUrl.EndsWith("ownCloud"))
-            {
-                serverUrl += "/status.php";
-            }
-            else if (serverUrl.Contains("remote.php"))
-            {
-                int index = serverUrl.IndexOf("remote.php");
-                serverUrl = serverUrl.Substring(0, index + "remote.php".Length).Replace("remote.php", "status.php");
-            }
-            else
-            {
-                serverUrl += "/status.php";
-            }
-            string url;
-            if (Uri.IsWellFormedUriString(serverUrl, UriKind.Absolute))
-            {
-                url = serverUrl;
-            }
-            else
+            List<Uri> statusUrls = GetServerStatusUrls(serverUrl);
+            if (statusUrls.Count == 0)
             {
                 return (null, HttpStatusCode.NotFound);
             }
@@ -724,48 +721,114 @@ namespace WebDAVClient
                 httpClientHandler.Credentials = networkCredential;
             }
 
-            HttpClient client = new HttpClient(httpClientHandler);
+            using HttpClient client = new HttpClient(httpClientHandler);
+            ConfigureHttpClient(client);
 
             client.DefaultRequestHeaders.Add("Pragma", "no-cache");
 
-            HttpResponseMessage response = null;
-            try
+            for (int i = 0; i < statusUrls.Count; i++)
             {
-                response = await client.GetAsync(url);
-            }
-            catch (Exception e)
-            {
-                if (e.Message.Contains("The certificate authority is invalid or incorrect"))
+                HttpResponseMessage response;
+                try
                 {
-                    throw new ResponseError("The certificate authority is invalid or incorrect");
+                    response = await client.GetAsync(statusUrls[i]);
+                }
+                catch (Exception e)
+                {
+                    if (e.Message.Contains("The certificate authority is invalid or incorrect"))
+                    {
+                        throw new ResponseError("The certificate authority is invalid or incorrect");
+                    }
+
+                    return (null, HttpStatusCode.NotFound);
+                }
+
+                using (response)
+                {
+                    if (response.StatusCode == HttpStatusCode.Unauthorized)
+                    {
+                        return (null, HttpStatusCode.Unauthorized);
+                    }
+
+                    if (response.StatusCode == HttpStatusCode.NotFound)
+                    {
+                        continue;
+                    }
+
+                    string content = await response.Content.ReadAsStringAsync();
+                    if (string.IsNullOrEmpty(content))
+                    {
+                        if (i < statusUrls.Count - 1)
+                        {
+                            continue;
+                        }
+
+                        throw new ResponseError(response.ReasonPhrase);
+                    }
+
+                    try
+                    {
+                        Status status = JsonSerializer.Deserialize(content, WebDAVJsonContext.Default.Status);
+                        if (status != null)
+                        {
+                            return (status, HttpStatusCode.OK);
+                        }
+                    }
+                    catch
+                    {
+                    }
+
+                    if (i == statusUrls.Count - 1)
+                    {
+                        return (null, HttpStatusCode.PartialContent);
+                    }
                 }
             }
 
-            if (response == null)
+            return (null, HttpStatusCode.NotFound);
+        }
+
+        private static List<Uri> GetServerStatusUrls(string serverUrl)
+        {
+            List<Uri> statusUrls = new List<Uri>();
+            if (string.IsNullOrWhiteSpace(serverUrl) || !Uri.TryCreate(serverUrl.Trim(), UriKind.Absolute, out Uri serverUri))
             {
-                return (null, HttpStatusCode.NotFound);
+                return statusUrls;
             }
 
-            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            string[] pathSegments = serverUri.AbsolutePath.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+            int rootSegmentCount = pathSegments.Length;
+            for (int i = 0; i < pathSegments.Length; i++)
             {
-                return (null, HttpStatusCode.Unauthorized);
-                //throw new ResponseError("The remote server returned an error: (401) Unauthorized.", "401");
+                if (string.Equals(pathSegments[i], "remote.php", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(pathSegments[i], "index.php", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(pathSegments[i], "apps", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(pathSegments[i], "ocs", StringComparison.OrdinalIgnoreCase))
+                {
+                    rootSegmentCount = i;
+                    break;
+                }
             }
 
-            string content = await response.Content.ReadAsStringAsync();
-            if (string.IsNullOrEmpty(content))
+            if (rootSegmentCount == pathSegments.Length
+                && pathSegments.Length > 0
+                && string.Equals(pathSegments[pathSegments.Length - 1], "status.php", StringComparison.OrdinalIgnoreCase))
             {
-                throw new ResponseError(response.ReasonPhrase);
+                rootSegmentCount--;
             }
 
-            try
+            for (int segmentCount = rootSegmentCount; segmentCount >= 0; segmentCount--)
             {
-                return (JsonSerializer.Deserialize<Status>(content, _jsonSettings), HttpStatusCode.OK);
+                UriBuilder statusUri = new UriBuilder(serverUri)
+                {
+                    Path = "/" + string.Join("/", pathSegments.Take(segmentCount)) + "/status.php",
+                    Query = string.Empty,
+                    Fragment = string.Empty
+                };
+                statusUrls.Add(statusUri.Uri);
             }
-            catch
-            {
-                return (null, HttpStatusCode.PartialContent);
-            }
+
+            return statusUrls;
         }
         /// <summary>
         /// Checks the user login.
@@ -864,7 +927,7 @@ namespace WebDAVClient
                 "/" + GetOcsPath(OcsServiceShare, "remote_shares") + "/" + shareId
                 );
 
-            OCS responseObj = JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+            OCS responseObj = JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -890,7 +953,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -920,7 +983,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -982,7 +1045,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1255,7 +1318,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1281,7 +1344,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1356,10 +1419,12 @@ namespace WebDAVClient
         {
             Uri url = new Uri(_url + "/index.php/avatar/" + username + "/" + size);
             HttpClient client = new HttpClient();
+            ConfigureHttpClient(client);
 
             client.DefaultRequestHeaders.Add("Pragma", "no-cache");
 
             HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Head, url);
+            ConfigureHttpRequest(request);
             HttpResponseMessage response = await client.SendAsync(request);
 
             if (response.StatusCode != HttpStatusCode.OK)
@@ -1425,7 +1490,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1458,7 +1523,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1520,7 +1585,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1553,7 +1618,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1627,7 +1692,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1663,7 +1728,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1689,7 +1754,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1721,7 +1786,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1818,7 +1883,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1847,7 +1912,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1910,7 +1975,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {
@@ -1936,7 +2001,7 @@ namespace WebDAVClient
                 );
 
             OCS responseObj =
-                JsonSerializer.Deserialize<OCS>(response, _jsonSettings);
+                JsonSerializer.Deserialize(response, WebDAVJsonContext.Default.OCS);
 
             if (responseObj == null)
             {

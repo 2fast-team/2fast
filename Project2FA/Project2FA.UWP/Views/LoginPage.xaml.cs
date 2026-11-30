@@ -3,6 +3,8 @@ using Project2FA.Services.Enums;
 using Project2FA.Utils;
 using Project2FA.ViewModels;
 using Windows.ApplicationModel.Core;
+using Windows.System;
+using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -77,10 +79,17 @@ namespace Project2FA.UWP.Views
                 default:
                     break;
             }
-            if (System.Diagnostics.Debugger.IsAttached || SettingsService.Instance.PrideMonthDesign)
+            if (System.Diagnostics.Debugger.IsAttached && !SettingsService.Instance.FontRainDesign || SettingsService.Instance.PrideMonthDesign)
             {
                 PageStaticBackgroundBorder.Visibility = Visibility.Visible;
                 PageImageBackgroundBorder.Visibility = Visibility.Collapsed;
+            }
+
+            if (SettingsService.Instance.FontRainDesign)
+            {
+                PageDynamicBackground.Visibility = Visibility.Visible;
+                PageImageBackgroundBorder.Visibility = Visibility.Collapsed;
+                DetailFirstShadowPanel.Visibility = Visibility.Collapsed;
             }
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
             ViewModel.CheckCapabilityWindowsHello();
@@ -89,11 +98,37 @@ namespace Project2FA.UWP.Views
             {
                 CoreTitleBar_LayoutMetricsChanged(CoreApplication.GetCurrentView().TitleBar, null);
             }
+            PB_MainPasswordBox.Focus(FocusState.Programmatic);
         }
 
         private void LoginKeydownCheckEnterSubmit(object sender, KeyRoutedEventArgs e)
         {
+            UpdateCapsLockWarning();
             ViewModel.LoginWithEnterKeyDown(e);
+        }
+
+        private void LoginPasswordBox_KeyUp(object sender, KeyRoutedEventArgs e)
+        {
+            UpdateCapsLockWarning();
+        }
+
+        private void LoginPasswordBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            UpdateCapsLockWarning();
+        }
+
+        private void LoginPasswordBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            SP_CapsLockWarning.Visibility = Visibility.Collapsed;
+        }
+
+        private void UpdateCapsLockWarning()
+        {
+            var keyState = Window.Current.CoreWindow.GetKeyState(VirtualKey.CapitalLock);
+            SP_CapsLockWarning.Visibility =
+                (keyState & CoreVirtualKeyStates.Locked) == CoreVirtualKeyStates.Locked
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
         }
 
         private void CoreTitleBar_LayoutMetricsChanged(CoreApplicationViewTitleBar sender, object args)

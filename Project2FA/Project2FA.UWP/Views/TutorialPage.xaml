@@ -14,7 +14,8 @@
     xmlns:viewmodels="using:Project2FA.ViewModels"
     xmlns:strings="using:Project2FA.Strings"
     mc:Ignorable="d"
-    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    muxc:BackdropMaterial.ApplyToRootOrPageBackground="True"
+    Background="{ThemeResource TranslucentMicaBackgroundBrush}">
     
     <Page.Resources>
         <DataTemplate x:Name="ShellHeaderTemplate">

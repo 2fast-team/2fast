@@ -75,6 +75,8 @@ namespace Project2FA.UWP.Views
             GestureService.SetupWindowListeners(Window.Current.CoreWindow);
             ViewModel.NavigationService = NavigationFactory.Create(MainFrame).AttachGestures(Window.Current, Gesture.Back, Gesture.Forward);
 
+            SettingsService.Instance.IsProVersion = true;
+
             SetupGestures();
             SetupBackButton();
 
@@ -302,12 +304,12 @@ namespace Project2FA.UWP.Views
                     SettingsService.Instance.UseRoundCorner = true;
                 }
                 // not run on UI thread
-                await CheckInAppSubscriptionStatus(true).ConfigureAwait(false);
+                //await CheckInAppSubscriptionStatus(true).ConfigureAwait(false);
             }
             else
             {
                 // not run on UI thread
-                await CheckInAppSubscriptionStatus(false).ConfigureAwait(false);
+                //await CheckInAppSubscriptionStatus(false).ConfigureAwait(false);
             }
 
 
@@ -588,11 +590,13 @@ namespace Project2FA.UWP.Views
                 return false;
             }
 
+            string queryString = parameter as string;
+
             // search settings
 
             if (NavigationQueue.TryParse(_settingsNavigationStr, null, out NavigationQueue settings))
             {
-                if (type == settings.Last().View && (string)parameter == settings.Last().QueryString)
+                if (type == settings.Last().View && queryString == settings.Last().QueryString)
                 {
                     item = ShellView.SettingsItem;
                     return true;
@@ -617,7 +621,7 @@ namespace Project2FA.UWP.Views
             foreach ((NavigationViewItem Item, string Path) in menuItems)
             {
                 if (NavigationQueue.TryParse(Path, null, out NavigationQueue menuQueue)
-                    && Equals(menuQueue.Last().View, type) && menuQueue.Last().QueryString == (string)parameter)
+                    && Equals(menuQueue.Last().View, type) && menuQueue.Last().QueryString == queryString)
                 {
                     item = Item;
                     return true;
@@ -638,7 +642,7 @@ namespace Project2FA.UWP.Views
             foreach ((NavigationViewItem Item, string Path) in footerMenuItems)
             {
                 if (NavigationQueue.TryParse(Path, null, out NavigationQueue menuQueue)
-                    && Equals(menuQueue.Last().View, type) && menuQueue.Last().QueryString == (string)parameter)
+                    && Equals(menuQueue.Last().View, type) && menuQueue.Last().QueryString == queryString)
                 {
                     item = Item;
                     return true;

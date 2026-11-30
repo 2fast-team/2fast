@@ -10,6 +10,9 @@ using Microsoft.UI.Xaml.Data;
 
 namespace Project2FA.Repository.Models
 {
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+    [WinRT.GeneratedBindableCustomPropertyAttribute]
+#endif
 #if !WINDOWS_UWP
     [Bindable]
 #endif

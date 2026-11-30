@@ -8,7 +8,7 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     mc:Ignorable="d"
     Style="{StaticResource MyContentDialogStyle}"
-    Title="Nextcloud login"
+    Title="#Login"
     PrimaryButtonText="OK"
     IsPrimaryButtonEnabled="{x:Bind ViewModel.IsSuccessFlag, Mode=OneWay}"
     CloseButtonText="Cancel"
@@ -22,26 +22,11 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Server address + mode toggle (always visible) -->
-        <StackPanel Grid.Row="0" Spacing="8">
-            <TextBox
-                x:Uid="WebDAVAuthServerAddressBox"
-                Header="Server address"
-                Text="{x:Bind ViewModel.ServerAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                PlaceholderText="https://cloud.example.com"
-                IsEnabled="{x:Bind ViewModel.IsPollingInverseFlag, Mode=OneWay}"/>
-            <CheckBox
-                x:Uid="WebDAVAuthUseWebViewCheckBox"
-                Content="Use embedded login (legacy)"
-                IsChecked="{x:Bind ViewModel.UseEmbeddedWebView, Mode=TwoWay}"
-                IsEnabled="{x:Bind ViewModel.IsPollingInverseFlag, Mode=OneWay}"/>
-        </StackPanel>
-
-        <!-- ── Login Flow v2 panel ── -->
+        <!-- Login Flow v2 (preferred) -->
         <StackPanel
             Grid.Row="1"
             Spacing="12"
-            Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay}">
+            Visibility="{x:Bind ViewModel.IsFlowV2Inverse, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}">
 
             <TextBlock
                 x:Uid="WebDAVAuthLoginFlowV2DescText"
@@ -54,12 +39,12 @@
                 HorizontalAlignment="Stretch"
                 Content="Open login in browser"
                 Command="{x:Bind ViewModel.StartLoginFlowV2Command}"
-                Visibility="{x:Bind ViewModel.IsPollingInverse, Mode=OneWay}"/>
+                Visibility="{x:Bind ViewModel.IsPolling, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
 
             <!-- Polling indicator -->
             <StackPanel
                 Spacing="8"
-                Visibility="{x:Bind ViewModel.IsPolling, Mode=OneWay}">
+                Visibility="{x:Bind ViewModel.IsPollingInverse, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}">
                 <muxc:ProgressRing 
                     IsActive="{x:Bind ViewModel.IsPollingFlag, Mode=OneWay}" 
                     Width="32" Height="32" 
@@ -70,14 +55,13 @@
                     Text="Waiting for login in browser\u2026"/>
                 <HyperlinkButton
                     HorizontalAlignment="Center"
-                    NavigateUri="{x:Bind ViewModel.LoginUrl, Mode=OneWay}"
                     Click="OpenBrowserButton_Click"/>
             </StackPanel>
 
             <!-- Success indicator -->
             <StackPanel
                 Spacing="8"
-                Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay}">
+                Visibility="{x:Bind ViewModel.IsSuccessInverse, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}">
                 <FontIcon Glyph="&#xE73E;" FontSize="32" HorizontalAlignment="Center" Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
                 <TextBlock
                     x:Uid="WebDAVAuthSuccessText"
@@ -93,11 +77,10 @@
                 IsClosable="False"/>
         </StackPanel>
 
-        <!-- ── Login Flow v1: embedded WebView2 ── -->
+        <!-- Login Flow v1: embedded WebView2 fallback -->
         <muxc:WebView2
             x:Name="LoginWebView"
             Grid.Row="2"
-            Source="{x:Bind ViewModel.URL, Mode=OneWay}"
             MinHeight="540"
             Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
     </Grid>

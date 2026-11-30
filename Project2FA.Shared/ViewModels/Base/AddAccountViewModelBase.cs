@@ -24,7 +24,6 @@ using Windows.UI.ViewManagement;
 using Project2FA.Core.Utils;
 using System.Web;
 using System.Linq;
-using CommunityToolkit.WinUI.Helpers;
 using UNOversal.Ioc;
 using UNOversal.Services.Logging;
 using Project2FA.Utils;
@@ -34,6 +33,7 @@ using UNOversal.Services.Serialization;
 
 
 #if WINDOWS_UWP
+using CommunityToolkit.WinUI.Helpers;
 using Project2FA.UWP;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -69,7 +69,9 @@ namespace Project2FA.ViewModels
         public ObservableCollection<CategoryModel> GlobalTempCategories { get; } = new ObservableCollection<CategoryModel>();
         private Windows.Media.Playback.MediaPlayer _mediaPlayer;
         private MediaPlayerElement _mediaPlayerElementControl;
+#if WINDOWS_UWP
         private CameraHelper _cameraHelper;
+#endif
         public AccountEntryEnum EntryEnum { get; set; } = AccountEntryEnum.None;
         private string _qrCodeStr = string.Empty;
         private bool _isButtonEnable;

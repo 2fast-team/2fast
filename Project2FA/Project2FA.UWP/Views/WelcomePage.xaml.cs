@@ -1,5 +1,7 @@
 ﻿using Project2FA.Services;
+using Project2FA.Shared.Models;
 using Project2FA.ViewModels;
+using UNOversal.Navigation;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -24,6 +26,22 @@ namespace Project2FA.UWP.Views
                 PageStaticBackgroundBorder.Visibility = Visibility.Visible;
                 PageImageBackgroundBorder.Visibility = Visibility.Collapsed;
             }
+            ViewModel.InitialNavigationService = NavigationFactory.Create(InitialNavigationFrame);
+            ViewModel.ShowInitialView();
+        }
+
+        private void InitialNavigationFrame_Navigated(object sender, Windows.UI.Xaml.Navigation.NavigationEventArgs e)
+        {
+
+        }
+
+        private void NavigationBreadcrumbBar_ItemClicked(Microsoft.UI.Xaml.Controls.BreadcrumbBar sender, Microsoft.UI.Xaml.Controls.BreadcrumbBarItemClickedEventArgs args)
+        {
+            if (args.Item is BreadcrumbNavigationModel item)
+            {
+                ViewModel.NavigateBackToBreadcrumbItem(item);
+            }
+
         }
     }
 }

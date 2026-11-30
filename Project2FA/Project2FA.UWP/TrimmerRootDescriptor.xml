@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TrimmerRootDescriptor.xml – Ensures trimming and AOT compatibility for Project2FA.UWPNet.
+
+   This file prevents the .NET Native trimmer from removing types that are accessed
+  via reflection (DI container, CommunityToolkit.Mvvm source generator metadata, XAML
+  bindings, serialization converters, data models, etc.).
+-->
+<linker>
+
+  <!-- ==================================================================== -->
+  <!-- Application Assemblies                                                -->
+  <!-- ==================================================================== -->
+
+  <!-- Project2FA – Shared ViewModel assemblies (must be preserved for DI activation and navigation) -->
+  <assembly fullname="Project2FA">
+	<!-- All ViewModels are instantiated via DI Container.Resolve / RegisterForNavigation -->
+	<namespace fullname="Project2FA.ViewModels">
+	  <type preserve="all" />
+	</namespace>
+	<namespace fullname="Project2FA.ViewModels.Base">
+	  <type preserve="all" />
+	</namespace>
+	<namespace fullname="Project2FA.ViewModels.ContentDialogs">
+	  <type preserve="all" />
+	</namespace>
+	<namespace fullname="Project2FA.ViewModels.Fylouts">
+	  <type preserve="all" />
+	</namespace>
+  </assembly>
+
+  <!-- Project2FA – Shared Models (used by serialization / converters) -->
+  <assembly fullname="Project2FA.Core">
+	<!-- Models used throughout the app and potentially serialized via System.Text.Json or DataContract -->
+	<namespace fullname="Project2FA.Core.Models" preserve="all" />
+	<namespace fullname="Project2FA.Shared.Models" preserve="all" />
+	<!-- Converters (sometimes accessed via XAML binding or reflection) -->
+	<namespace fullname="Project2FA.Shared.Converters" preserve="all" />
+	<!-- Helpers / Utils that may be resolved via DI or invoked reflectively -->
+	<namespace fullname="Project2FA.Shared.Helpers" preserve="all" />
+	<namespace fullname="Project2FA.Shared.Utils" preserve="all" />
+	<namespace fullname="Project2FA.Shared.Extensions" preserve="all" />
+	<namespace fullname="Project2FA.Shared.Controls" preserve="all" />
+	<!-- Services interfaces and implementations (DryIoc resolution) -->
+	<namespace fullname="Project2FA.Core.Services" preserve="all" />
+	<namespace fullname="Project2FA.Shared.Services" preserve="all" />
+	<namespace fullname="Project2FA.Shared.ViewModels" preserve="all" />
+	<!-- Messenger types used for event passing (no reflection needed, safe to trim) -->
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- UNOversal Services – Logging & File (required by all ViewModels!)   -->
+  <!-- ==================================================================== -->
+  <!-- ILoggingService and LoggingService are resolved via DI Container.     -->
+  <!-- Critical: These types MUST be preserved or the app will crash under   -->
+  <!-- NativeAOT when resolving any ViewModel that depends on logging.       -->
+  <assembly fullname="UNOversalTemplate.Core">
+	<!-- UNOversal Services - Logging & File -->
+	<namespace fullname="UNOversal.Services" preserve="all" />
+	<namespace fullname="UNOversal.Services.Logging" preserve="all" />
+	<namespace fullname="UNOversal.Services.File" preserve="all" />
+	<namespace fullname="UNOversal.Services.File.Default" preserve="all" />
+	<namespace fullname="UNOversal" preserve="all" />
+	<!-- UNOversal Navigation -->
+	<namespace fullname="UNOversal.Navigation" preserve="all" />
+	<!-- UNOversal Helpers and Utilities -->
+	<namespace fullname="UNOversal.Helpers" preserve="all" />
+	<namespace fullname="UNOversal.Ioc" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- Project2FA.UWP – Pages, ContentDialogs, Services specific to UWP      -->
+  <!-- ==================================================================== -->
+
+  <!-- Project2FA.UWP – Pages, ContentDialogs, Services specific to UWP -->
+  <assembly fullname="Project2FA.UWP">
+	<!-- All Pages are registered via RegisterForNavigation / Container.Resolve -->
+	<namespace fullname="Project2FA.UWP.Views" preserve="all" />
+	<!-- ContentDialogContentViews (registered via RegisterDialog) -->
+	<namespace fullname="Project2FA.UWP.Views.ContentDialogs" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Views.Flyouts" preserve="all" />
+	<!-- UWP-specific services and helpers resolved at runtime -->
+	<namespace fullname="Project2FA.UWP.Services" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Helpers" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Utils" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Behaviors" preserve="all" />
+	<!-- Controls used via XAML and potentially reflectively -->
+	<namespace fullname="Project2FA.UWP.Controls" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Controls.Carousel" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Controls.MarkdownTextBlock" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Controls.TextToolbar" preserve="all" />
+	<namespace fullname="Project2FA.UWP.Controls.CopyButton" preserve="all" />
+
+	<!-- ALL ViewModels - required for convention-based resolution in ViewModelLocationProvider -->
+	<type fullname="Project2FA.ViewModels.TutorialPageViewModel" preserve="all" />
+	  
+	<!-- ZXing UWP integration -->
+	<namespace fullname="Project2FA.UWP.ZXing" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- Microsoft.Extensions.DependencyInjection – reflection-based activation -->
+  <!-- ==================================================================== -->
+  <assembly fullname="Microsoft.Extensions.DependencyInjection.Abstractions" preserve="all" />
+  <assembly fullname="Microsoft.Extensions.DependencyInjection">
+	<namespace fullname="Microsoft.Extensions.DependencyInjection" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- CommunityToolkit.Mvvm – source-generator emits partial classes          -->
+  <!-- (some attributes may be inspected at runtime; keep MVVM helpers)       -->
+  <!-- ==================================================================== -->
+  <assembly fullname="CommunityToolkit.Mvvm">
+	<namespace fullname="CommunityToolkit.Mvvm" preserve="all" />
+	<namespace fullname="CommunityToolkit.Mvvm.Input" preserve="all" />
+	<namespace fullname="CommunityToolkit.Mvvm.Collections" preserve="all" />
+	<namespace fullname="CommunityToolkit.Mvvm.ComponentModel" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- Microsoft.UI.Xaml – WinUI XAML types accessed via reflection / XAML    -->
+  <!-- ==================================================================== -->
+  <assembly fullname="Microsoft.UI.Xaml" preserve="all" />
+
+   <!-- ==================================================================== -->
+   <!-- Microsoft.UI.Xaml.Controls – explicit preservation for critical XAML controls -->
+   <!-- NavigationView, Frame and other controls MUST NOT be trimmed!            -->
+   <!-- ==================================================================== -->
+   <assembly fullname="Microsoft.UI.Xaml">
+      <namespace fullname="Microsoft.UI.Xaml.Controls" preserve="all" />
+      <namespace fullname="Microsoft.UI.Xaml.Controls.Primitives" preserve="all" />
+   </assembly>
+
+   <!-- ==================================================================== -->
+   <!-- Windows Runtime SDK (UWP) assemblies                                   -->
+  <!-- ==================================================================== -->
+  <assembly fullname="Windows.UI.Xaml" preserve="all" />
+  <assembly fullname="Windows.Data.Pdf" preserve="all" />
+  <assembly fullname="Windows.Storage.AccessCache" preserve="all" />
+  <assembly fullname="Windows.System.Profile" preserve="all" />
+
+  <!-- ==================================================================== -->
+  <!-- Otp.NET – TOTP/HOTP algorithm (may use reflection for config)           -->
+  <!-- ==================================================================== -->
+  <assembly fullname="OtpNet">
+	<namespace fullname="OtpNet" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- ZXing.Net QR-code / barcode scanning                                   -->
+  <!-- ==================================================================== -->
+  <assembly fullname="ZXing">
+	<namespace fullname="ZXing" preserve="all" />
+  </assembly>
+  <assembly fullname="ZXing.Net.Mobile">
+	<namespace fullname="ZXing" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- Markdig – Markdown parsing (may use reflection for extensions)         -->
+  <!-- ==================================================================== -->
+  <assembly fullname="Markdig">
+	<namespace fullname="Markdig" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- HtmlAgilityPack – HTML parsing                                        -->
+  <!-- ==================================================================== -->
+  <assembly fullname="HtmlAgilityPack">
+	<namespace fullname="HtmlAgilityPack" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- QRCoder – QR generation                                                -->
+  <!-- ==================================================================== -->
+  <assembly fullname="QRCoder">
+	<namespace fullname="QRCoder" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- BouncyCastle – Cryptography                                           -->
+  <!-- ==================================================================== -->
+  <assembly fullname="BouncyCastle.Cryptography">
+	<namespace fullname="Org.BouncyCastle" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- System.Text.Json – Reflection for serialization                      -->
+  <!-- ==================================================================== -->
+  <assembly fullname="System.Text.Json">
+    <namespace fullname="System.Text.Json" preserve="all" />
+  </assembly>
+
+  <!-- ==================================================================== -->
+  <!-- CommunityToolkit.Uwp packages                                          -->
+  <!-- ==================================================================== -->
+  <assembly fullname="CommunityToolkit.Uwp.Animations">
+	<namespace fullname="CommunityToolkit.Uwp.Animations" preserve="all" />
+  </assembly>
+  <assembly fullname="CommunityToolkit.Uwp.Behaviors">
+	<namespace fullname="CommunityToolkit.Uwp.Behaviors" preserve="all" />
+  </assembly>
+  <assembly fullname="CommunityToolkit.Uwp.Collections">
+	<namespace fullname="CommunityToolkit.Uwp.Collections" preserve="all" />
+  </assembly>
+  <assembly fullname="CommunityToolkit.Uwp.Controls.Primitives">
+	<namespace fullname="CommunityToolkit.Uwp.Controls.Primitives" preserve="all" />
+  </assembly>
+  <assembly fullname="CommunityToolkit.Uwp.Controls.SettingsControls">
+	<namespace fullname="CommunityToolkit.Uwp.Controls.SettingsControls" preserve="all" />
+  </assembly>
+  <assembly fullname="CommunityToolkit.Uwp.Extensions">
+	<namespace fullname="CommunityToolkit.Uwp.Extensions" preserve="all" />
+  </assembly>
+  <assembly fullname="CommunityToolkit.Uwp.Media">
+	<namespace fullname="CommunityToolkit.Uwp.Media" preserve="all" />
+  </assembly>
+
+	<!-- ==================================================================== -->
+	<!-- CommunityToolkit.Uwp.Lottie – JSON Lottie animated visuals (used in many XAML pages) -->
+	<!-- AnimatedVisuals classes are auto-generated per JSON asset and must be preserved -->
+	<!-- ==================================================================== -->
+	<assembly fullname="CommunityToolkit.Uwp.Lottie">
+		<namespace fullname="Microsoft.UI.Xaml.Controls.AnimatedVisuals" preserve="all" />
+		<namespace fullname="Microsoft.UI.Xaml.Media.Animation" preserve="all" />
+	</assembly>
+
+	<!-- ==================================================================== -->
+	<!-- Lottie JSON assets – ensure Content files are not trimmed from appx/appxbundle -->
+	<!-- (handled by project content items, but listed here for documentation)      -->
+	<!--     Assets/AnimatedVisuals/10223-search-empty.json                      -->
+	<!--     Assets/AnimatedVisuals/21398-online-tutorial.json                   -->
+	<!--     Assets/AnimatedVisuals/3932-error-cross.json                        -->
+	<!-- ==================================================================== -->
+
+	<!-- ==================================================================== -->
+	<!-- CommunityToolkit.Labs.Uwp.TokenView – Token visualization controls    -->
+	<!-- Used for OTP / 2FA code tokens in the app                              -->
+	<!-- ==================================================================== -->
+	<assembly fullname="CommunityToolkit.Labs.Uwp.TokenView">
+		<namespace fullname="CommunityToolkit.Labs.Uwp" preserve="all" />
+		<namespace fullname="CommunityToolkit.Labs.Uwp.Controls" preserve="all" />
+	</assembly>
+
+  <!-- ==================================================================== -->
+  <!-- WebDAVClientPortable – DTOs für WebDAV-Response (XmlSerializer)       -->
+  <!-- ==================================================================== -->
+  <assembly fullname="WebDAVClientPortable">
+	<namespace fullname="WebDAVClientPortable" preserve="all" />
+	<namespace fullname="WebDAVClientPortable.Models" preserve="all" />
+	<namespace fullname="WebDAVClientPortable.Types" preserve="all" />
+  </assembly>
+
+	<assembly fullname="Microsoft.Services.Store.Engagement">
+		<namespace fullname="Microsoft.Services.Store.Engagement" preserve="all" />
+	</assembly>
+
+
+
+   <!-- ==================================================================== -->
+   <!-- UNOversal.Services shared project types (compiled from shared project into Project2FA.dll) -->
+   <!-- These namespaces must be preserved or DI resolution fails at runtime     -->
+   <!-- ==================================================================== -->
+   <assembly fullname="Project2FA">
+   	<!-- Dialogs - IDialogService / DialogService / RegisterDialog<T> -->
+   	<namespace fullname="UNOversal.Services.Dialogs" preserve="all" />
+
+   	<!-- Networking - INetworkService / NetworkAvailableHelper -->
+   	<namespace fullname="UNOversal.Services.Network" preserve="all" />
+   	<namespace fullname="UNOversal.Services.Network.Messages" preserve="all" />
+
+   	<!-- Secrets - ISecretService / SecretService -->
+   	<namespace fullname="UNOversal.Services.Secrets" preserve="all" />
+   	<namespace fullname="UNOversal.Services.Secrets.Default" preserve="all" />
+
+   	<!-- Gesture - IGestureService / GestureService (used for touch/pan gestures) -->
+   	<namespace fullname="UNOversal.Services.Gesture" preserve="all" />
+
+   	<!-- Serialization - ISerializationService (JSON serialization abstraction) -->
+   	<namespace fullname="UNOversal.Services.Serialization" preserve="all" />
+   	<namespace fullname="UNOversal.Services.Serialization.Abstractions" preserve="all" />
+   	<namespace fullname="UNOversal.Services.Serialization.Default" preserve="all" />
+
+   	<!-- Settings - ISettingsService and default implementations -->
+   	<namespace fullname="UNOversal.Services.Settings" preserve="all" />
+   	<namespace fullname="UNOversal.Services.Settings.Adapters" preserve="all" />
+   	<namespace fullname="UNOversal.Services.Settings.Default" preserve="all" />
+
+   	<!-- Common shared utilities -->
+   	<namespace fullname="UNOversal.Services.Common" preserve="all" />
+   </assembly>
+
+   <!-- ==================================================================== -->
+   <!-- BiometryService NuGet package types resolved via DI                     -->
+   <!-- ==================================================================== -->
+   <assembly fullname="BiometryService">
+   	<namespace fullname="BiometryService.Abstractions" preserve="all" />
+   	<namespace fullname="BiometryService.Models" preserve="all" />
+   	<namespace fullname="BiometryService.Abstractions.Models" preserve="all" />
+   	<namespace fullname="BiometryService.Default" preserve="all" />
+   </assembly>
+
+   <!-- ==================================================================== -->
+   <!-- Project2FA.Core types compiled from shared project (Import services, Marketplace) -->
+   <!-- ==================================================================== -->
+   <assembly fullname="Project2FA.Core">
+   	<!-- Import services (Aegis, AndOTP, TwoFAS backup format readers) -->
+   	<namespace fullname="Project2FA.Core.Services.Importer" preserve="all" />
+   	<namespace fullname="Project2FA.Shared.Services.Importer" preserve="all" />
+
+   	<!-- Marketplace / Web API / Compression shared services (used via DI) -->
+   	<namespace fullname="Project2FA.Services.Marketplace" preserve="all" />
+   	<namespace fullname="Project2FA.Services.Web" preserve="all" />
+   	<namespace fullname="Project2FA.Services.Compression" preserve="all" />
+   </assembly>
+
+   <!-- ==================================================================== -->
+   <!-- Project2FA.UWP platform services (Store, Web, Compression, Biometry)  -->
+   <!-- ==================================================================== -->
+   <assembly fullname="Project2FA.UWP">
+   	<!-- Marketplace / Store integration (MarketplaceService, PurchaseAddOnService) -->
+   	<namespace fullname="Project2FA.UWP.Services.Marketplace" preserve="all" />
+
+   	<!-- Web API UWP implementation -->
+   	<namespace fullname="Project2FA.UWP.Services.Web" preserve="all" />
+
+   	<!-- Compression service (UWP-specific ICompressionService impl) -->
+   	<namespace fullname="Project2FA.UWP.Services.Compression" preserve="all" />
+
+   	<!-- BiometryService UWP platform provider -->
+   	<namespace fullname="BiometryService.Platforms.Uwp" preserve="all" />
+   </assembly>
+
+
+</linker>

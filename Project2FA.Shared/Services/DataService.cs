@@ -29,13 +29,13 @@ using UNOversal.Services.File;
 using UNOversal.Services.Network;
 using Project2FA.Utils;
 using Project2FA.Core.Services.Crypto;
-using CommunityToolkit.WinUI.Helpers;
 using CommunityToolkit.WinUI.Collections;
 using UNOversal.Services.Serialization;
 using UNOversal.Services.Logging;
 using System.Text;
 using UNOversal.Helpers;
 using System.Linq;
+
 
 #if WINDOWS_UWP
 using Project2FA.UWP;
@@ -106,8 +106,9 @@ namespace Project2FA.Services
         private Foundation.NSUrl _openDatefileUrl = null;
 #endif
 
-        //private StorageFileQueryResult _queryResult; // to reload the datafile if the file is modified
-        //private bool _datafileWritten;
+        // State for tracking local database file access.
+        //private StorageFileQueryResult _queryResult; 
+        //private bool _datafileModified; // Tracks if the data was internally modified
         //private int _queryChangedCounter;
 
         /// <summary>
@@ -131,9 +132,8 @@ namespace Project2FA.Services
             LoggingService = App.Current.Container.Resolve<ILoggingService>();
             ACVCollection = new AdvancedCollectionView(Collection, true);
             TOTPEventStopwatch = new Stopwatch();
-            ACVCollection.SortDescriptions.Add(new SortDescription("IsFavouriteText", SortDirection.Ascending));
-            // TODO Community Toolkit 8.3
-            // ACVCollection.SortDescriptions.Add(new SortDescription(<string>("IsFavouriteText"), SortDirection.Ascending));
+            ACVCollection.SortDescriptions.Add(new SortDescription<TwoFACodeModel>(nameof(TwoFACodeModel.IsFavouriteText), SortDirection.Ascending));
+            Collection.CollectionChanged -= Accounts_CollectionChanged;
             Collection.CollectionChanged += Accounts_CollectionChanged;
             CheckTime().ConfigureAwait(false);
         }
@@ -174,7 +174,7 @@ namespace Project2FA.Services
             // check the time again after 8 hours
             if (difference.TotalHours > 8)
             {
-                if (NetworkHelper.Instance.ConnectionInformation.IsInternetAvailable && SettingsService.Instance.UseNTPServerCorrection)
+                if (await NetworkService.GetIsInternetAvailableAsync() && SettingsService.Instance.UseNTPServerCorrection)
                 {
                     try
                     {
@@ -190,8 +190,9 @@ namespace Project2FA.Services
                     }
                     catch (Exception exc)
                     {
-                        LoggingService.LogException(exc, SettingsService.Instance.LoggingSetting);
                         Logger.Log("NTP exception: " + exc.Message, Category.Exception, Priority.Low);
+                        await LoggingService.LogException(exc, SettingsService.Instance.LoggingSetting);
+                        
                         //TrackingManager.TrackException(exc);
                     }
                 }
@@ -489,45 +490,28 @@ namespace Project2FA.Services
                                     {
                                         EmptyAccountCollectionTipIsOpen = false;
                                     }
-
-                                    // check if imported categories from older versions exist and add missing properties
-                                    // bugfix for imported accounts with missing SelectedCategories initialization
-                                    // TODO remove after some versions
-                                    if (SystemInformationHelper.Instance.PreviousVersionInstalled.Equals(PackageVersionHelper.ToPackageVersion("1.4.1.0")))
-                                    {
-                                        for (int i = 0; i < Collection.Count; i++)
-                                        {
-                                            if (Collection[i].Model.SelectedCategories == null)
-                                            {
-                                                Collection[i].Model.SelectedCategories = new ObservableCollection<CategoryModel>();
-                                            }
-                                        }
-                                    }
                                 }
                             }
 
                             
 
-                            //if (_queryResult == null)
+                                // Monitors the folder of the datafile for external changes in a robust manner. 
+                            //try
                             //{
-                            //    try
-                            //    {
-                            //        // monitors the folder of the datafile for changes and triggers the reload. 
-                            //        List<string> fileTypeFilter = new List<string>();
-                            //        fileTypeFilter.Add(".2fa");
-                            //        var options = new QueryOptions(CommonFileQuery.DefaultQuery, fileTypeFilter);
-                            //        _queryResult = folder.CreateFileQueryWithOptions(options);
-                            //        //subscribe on query's ContentsChanged event
-                            //        _queryResult.ContentsChanged += Query_DatafileChanged;
-                            //        // call the query to get later changed elements
-                            //        //TODO add this feature
-                            //        //var files = await _queryResult.GetFilesAsync();
-                            //    }
-                            //    catch (Exception exc)
-                            //    {
-                            //        // TODO exception
-                            //        throw;
-                            //    }
+                            //    List<string> fileTypeFilter = new List<string>();
+                            //    fileTypeFilter.Add(".2fa");
+                            //    var options = new QueryOptions(CommonFileQuery.DefaultQuery, fileTypeFilter);
+                            //    // Use the parent folder of the datafile for monitoring 
+                            //    StorageFolder searchFolder = await _openDatefile.GetParentAsync();
+                            //    _queryResult = searchFolder.CreateFileQueryWithOptions(options);
+                            //    // Subscribe to query's ContentsChanged event for external file modifications
+                            //    _queryResult.ContentsChanged -= Query_DatafileChanged;
+                            //    _queryResult.ContentsChanged += Query_DatafileChanged;
+                            //}
+                            //catch (Exception exc)
+                            //{
+                            //    await LoggingService.LogException(exc, SettingsService.Instance.LoggingSetting);
+                            //    // Handle query creation failure, possibly setting an error state.
                             //}
                             
                         }
@@ -562,14 +546,14 @@ namespace Project2FA.Services
                     }
                     finally
                     {
-                        IsLoading = false;
-#if __IOS__
+                        // Always ensure the file access scope is released on iOS to prevent resource leaks.
+                        #if __IOS__
                         if (nsUrl != null)
                         {
-                            // release the access of the file
                             nsUrl.StopAccessingSecurityScopedResource();
                         }
-#endif
+                        #endif
+                        IsLoading = false;
                     }
                 }
                 // file not found case
@@ -652,6 +636,11 @@ namespace Project2FA.Services
             }
         }
 
+        //private void Query_DatafileChanged(IStorageQueryResultBase sender, object args)
+        //{
+        //    throw new NotImplementedException();
+        //}
+
         //private async void Query_DatafileChanged(IStorageQueryResultBase sender, object args)
         //{
         //    if (_queryChangedCounter != 0)
@@ -676,12 +665,6 @@ namespace Project2FA.Services
         {
             _errorOccurred = false;
         }
-
-        private void SendPasswordStatusMessage(bool isinvalid, string hash)
-        {
-            Messenger.Send(new PasswordStatusChangedMessage(isinvalid, hash));
-        }
-
 
         /// <summary>
         /// Writes the current accounts into the datafile
@@ -711,7 +694,8 @@ namespace Project2FA.Services
 
                 // set new template version for data file
 
-                var prevíousVersion = new Version(SystemInformationHelper.Instance.ApplicationVersion.ToFormattedString());
+                var applicationVersion = SystemInformationHelper.Instance.ApplicationVersion;
+                var prevíousVersion = new Version(applicationVersion.Major, applicationVersion.Minor, applicationVersion.Build, applicationVersion.Revision);
 
                 ObservableCollection<CategoryModel> tempCategories = new ObservableCollection<CategoryModel>();
                 for (int i = 0; i < GlobalCategories.Count; i++)
@@ -1285,6 +1269,7 @@ namespace Project2FA.Services
 
         public void Dispose()
         {
+            ACVCollection.SortDescriptions.Remove(ACVCollection.SortDescriptions[0]);
             Dispose(true);
             GC.SuppressFinalize(this);
         }

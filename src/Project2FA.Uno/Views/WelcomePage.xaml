@@ -115,14 +115,14 @@
                             Content="~WelcomePageCreateDatafile.Content" 
                             x:Uid="WelcomePageCreateDatafile" 
                             Style="{StaticResource AccentButtonStyle}"
-                            Command="{x:Bind ViewModel.NewDatefileCommand}" 
+                            Command="{x:Bind ViewModel.InitialNewCommand}"
                             Margin="0,0,20,10" />
                         <Button 
                             RelativePanel.RightOf="BTN_NewDataFile"
                             Margin="0,0,20,10" 
                             Content="~WelcomePageLoadDatafile.Content" 
                             x:Uid="WelcomePageLoadDatafile"
-                            Command="{x:Bind ViewModel.UseExistDatefileCommand}" />
+                            Command="{x:Bind ViewModel.InitialLoadCommand}" />
                     </StackPanel>
 
                 </RelativePanel>

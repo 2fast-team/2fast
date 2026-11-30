@@ -11,10 +11,14 @@
     xmlns:ui="using:CommunityToolkit.WinUI"
     xmlns:viewmodels="using:Project2FA.ViewModels"
     xmlns:strings="using:Project2FA.Strings"
+    xmlns:shader="using:DevWinUI"
+    xmlns:models="using:Project2FA.Shared.Models"
     mc:Ignorable="d">
 
     <Page.Resources>
-        
+
+        <!--<Style TargetType="muxc:BreadcrumbBarItem" BasedOn="{StaticResource SettingsBreadcrumbBarItemStyle}" />-->
+
         <DataTemplate
             x:Name="ShellHeaderTemplate"
             x:DataType="viewmodels:WelcomePageViewModel">
@@ -72,6 +76,9 @@
                     <GradientStop Color="Indigo" Offset="1.000" />
                 </LinearGradientBrush>
             </Border.Background>
+            <!--<shader:ShaderBackground >
+                <shader:FontRainRenderer IsEnabled="True"/>
+            </shader:ShaderBackground>-->
         </Border>
 
         <Border x:Name="PageImageBackgroundBorder" Grid.ColumnSpan="3">
@@ -92,57 +99,34 @@
                 <Border x:Name="DetailFirstShadowPanel" Background="{ThemeResource TranslucentBackgroundMediumBrush}">
                     <Border>
                         <Border.Background>
-                            <media:BackdropBlurBrush Amount="2" />
+                            <media:BackdropBlurBrush Amount="1" />
                         </Border.Background>
                     </Border>
                 </Border>
 
                 <Grid x:Name="MasterGrid" >
-                    <ScrollViewer  Margin="0,40,0,0" VerticalScrollBarVisibility="Auto">
-                        <RelativePanel Margin="12,0,12,0" HorizontalAlignment="Center">
-                            <TextBlock 
-                                x:Name="TB_FirstSteps"
-                                RelativePanel.AlignHorizontalCenterWithPanel="True"
-                                Text="~WelcomePageFirstSteps.Text" 
-                                x:Uid="WelcomePageFirstSteps" 
-                                TextWrapping="Wrap" 
-                                HorizontalAlignment="Center" 
-                                FontWeight="Bold" 
-                                FontSize="25" 
-                                FontFamily="Segoe UI" 
-                                Margin="0,0,0,40" 
-                                TextAlignment="Center" />
-                            <TextBlock 
-                                x:Name="TB_IntroText"
-                                Text="~WelcomePageIntro.Text" 
-                                RelativePanel.Below="TB_FirstSteps"
-                                RelativePanel.AlignHorizontalCenterWithPanel="True"
-                                x:Uid="WelcomePageIntro" 
-                                TextWrapping="Wrap" 
-                                HorizontalAlignment="Center" 
-                                FontSize="16" 
-                                Margin="0,0,0,40" 
-                                TextAlignment="Center" />
-                            <StackPanel x:Name="SP_FirstStartOptions" 
-                                        RelativePanel.AlignHorizontalCenterWithPanel="True"
-                                        RelativePanel.Below="TB_IntroText">
-                                <Button 
-                                x:Name="BTN_NewDataFile"
-                                Content="~WelcomePageCreateDatafile.Content" 
-                                x:Uid="WelcomePageCreateDatafile" 
-                                Command="{x:Bind ViewModel.NewDatefileCommand}" 
-                                Style="{StaticResource AccentButtonStyle}" 
-                                Margin="0,0,20,10" />
-                                <Button 
-                                RelativePanel.RightOf="BTN_NewDataFile"
-                                    Margin="0,0,20,10" 
-                                Content="~WelcomePageLoadDatafile.Content" 
-                                x:Uid="WelcomePageLoadDatafile"
-                                Command="{x:Bind ViewModel.UseExistDatefileCommand}" />
-                            </StackPanel>
+                    <StackPanel>
+                        <muxc:BreadcrumbBar  
+                            x:Name="NavigationBreadcrumbBar"
+                            Margin="28,40,0,0"
+                            ItemsSource="{x:Bind ViewModel.BreadcrumbNavigationList, Mode=OneWay}" 
+                            ItemClicked="NavigationBreadcrumbBar_ItemClicked">
+                            <muxc:BreadcrumbBar.ItemTemplate>
+                                <DataTemplate x:DataType="models:BreadcrumbNavigationModel">
+                                    <TextBlock 
+                                        ToolTipService.ToolTip="{x:Bind Name}"
+                                        AutomationProperties.Name="{x:Bind Name}"
+                                        FontSize="28"
+                                        FontWeight="SemiBold" 
+                                        Text="{x:Bind Name}" />
+                                </DataTemplate>
+                            </muxc:BreadcrumbBar.ItemTemplate>
+                        </muxc:BreadcrumbBar>
+                        <Frame 
+                            x:Name="InitialNavigationFrame" 
+                            Navigated="InitialNavigationFrame_Navigated"/>
+                    </StackPanel>
 
-                        </RelativePanel>
-                    </ScrollViewer>
                 </Grid>
             </Grid>
         </Border>

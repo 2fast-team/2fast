@@ -1,25 +1,35 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
-    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
 	<Nullable>enable</Nullable>
     <UseUwp>true</UseUwp>
     <Platforms>x64;arm64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <DefaultLanguage>en-US</DefaultLanguage>
-    <PublishAot>true</PublishAot>
-    <PublishProfile>win-$(Platform).pubxml</PublishProfile>
-    <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
-    <EnableMsixTooling>true</EnableMsixTooling>
+	<PublishAot>true</PublishAot>
+	<PublishProfile>win-$(Platform).pubxml</PublishProfile>
+	<EnableMsixTooling>true</EnableMsixTooling>
+	<DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
 	<CsWinRTAotWarningLevel>3</CsWinRTAotWarningLevel>
 	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	<!-- CsWinRT filter: only generate COM registration for Store Engagement types.
+		 Other WinMD dependencies use NativeRuntime projection via .relreg.json (CsWinRTAotSupport=true) -->
 	<CsWinRTIncludes>Microsoft.Services.Store.Engagement</CsWinRTIncludes>
 	<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
 	<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-	<PackageCertificateThumbprint>7DA25049DA50E7D7FD4733C1801572DC5262D0A9</PackageCertificateThumbprint>
+	<PackageCertificateThumbprint>35D754E8113EFF01266CE1A79DD7837E1C6F399F</PackageCertificateThumbprint>
 	<AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
-	<WindowsSdkPackageVersion>10.0.26100.84</WindowsSdkPackageVersion>
+	  <!-- Needed until the Windows SDK projection package with CsWinRT 3.0 support is available in the .NET SDK. 28000 -->
+	<WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>
+	<GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+	<AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
+	<AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
+	<GenerateTestArtifacts>False</GenerateTestArtifacts>
+	<AppxBundle>Always</AppxBundle>
+	<HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+	<AppxBundlePlatforms>x64</AppxBundlePlatforms>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <DefineConstants>$(DefineConstants);WINDOWS_UWP</DefineConstants>
@@ -33,8 +43,9 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|arm64'">
     <DefineConstants>$(DefineConstants);WINDOWS_UWP</DefineConstants>
   </PropertyGroup>
+ 
   <ItemGroup>
-    <Compile Remove="AppPackages\**" />
+      <Compile Remove="AppPackages\**" />
     <Compile Remove="BundleArtifacts\**" />
     <Compile Remove="Controls\AnimatedTextBlock\**" />
     <EmbeddedResource Remove="AppPackages\**" />
@@ -43,21 +54,20 @@
     <None Remove="AppPackages\**" />
     <None Remove="BundleArtifacts\**" />
     <None Remove="Controls\AnimatedTextBlock\**" />
-    <Page Remove="AppPackages\**" />
-    <Page Remove="BundleArtifacts\**" />
-    <Page Remove="Controls\AnimatedTextBlock\**" />
-	<None Remove="Properties\Default.rd.xml" />
+	<Page Remove="AppPackages\**" />
+	<Page Remove="BundleArtifacts\**" />
+	<Page Remove="Controls\AnimatedTextBlock\**" />
 	<Compile Remove="Properties\AssemblyInfo.cs" />
-	<PRIResource Remove="AppPackages\**" />
-	<PRIResource Remove="BundleArtifacts\**" />
   </ItemGroup>
-
 	<ItemGroup>
-		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.302">
+	  <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+	  <PackageReference Include="CommunityToolkit.Uwp.Controls.Segmented" Version="8.3.261126-build.1913" />
+	  <PackageReference Include="ComputeSharp.D2D1.Uwp" Version="3.2.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
 		<PackageReference Include="Microsoft.Services.Store.Engagement" Version="10.2307.3001" />
 		<PackageReference Include="BouncyCastle.Cryptography">
 			<Version>2.7.0</Version>
@@ -66,38 +76,36 @@
 			<Version>0.1.250828-build.2223</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Animations">
-			<Version>8.2.251219</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Behaviors">
-			<Version>8.2.251219</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Collections">
-			<Version>8.2.251219</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Controls.Primitives">
-			<Version>8.2.251219</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Controls.SettingsControls">
-			<Version>8.2.251219</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Extensions">
-			<Version>8.2.251219</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Lottie">
 			<Version>8.2.250604</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Media">
-			<Version>8.2.251219</Version>
-		</PackageReference>
-		<PackageReference Include="DryIoc.dll">
-			<Version>5.4.3</Version>
+			<Version>8.3.261126-build.1913</Version>
 		</PackageReference>
 		<PackageReference Include="HtmlAgilityPack">
-			<Version>1.12.4</Version>
+			<Version>1.13.1</Version>
 		</PackageReference>
 		<PackageReference Include="Markdig">
-			<Version>1.3.2</Version>
+			<Version>1.6.0</Version>
 		</PackageReference>
+		<!--https://github.com/microsoft/CsWinRT/releases/tag/2.3.1.260716.1-->
 		<PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />
 		<PackageReference Include="Roman-Numerals">
 			<Version>2.1.0</Version>
@@ -106,27 +114,27 @@
 			<Version>2.8.7</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Web.WebView2">
-			<Version>1.0.4129.50</Version>
+			<Version>1.0.4370.26</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Xaml.Behaviors.Uwp.Managed">
 			<Version>3.0.1</Version>
 		</PackageReference>
 		<PackageReference Include="QRCoder">
-			<Version>1.8.0</Version>
+			<Version>1.9.0</Version>
 		</PackageReference>
-		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.10" />
+		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
 		<PackageReference Include="ZXing.Net">
 			<Version>0.16.11</Version>
 		</PackageReference>
 		<!--explicit upgrade-->
-		<PackageReference Include="Microsoft.Windows.SDK.BuildTools">
-			<Version>10.0.28000.2526</Version>
+		<!--<PackageReference Include="Microsoft.Windows.SDK.BuildTools">
+			<Version>10.0.28000.2705</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Windows.SDK.BuildTools.MSIX">
-			<Version>1.7.260610101</Version>
+			<Version>1.7.260930100</Version>
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
+		</PackageReference>-->
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="Properties\" />
@@ -136,11 +144,16 @@
 	  <ProjectReference Include="..\..\Project2FA.Core\Project2FA.Core.csproj" />
 	  <ProjectReference Include="..\..\WebDAVClientPortable\WebDAVClientPortable.csproj" />
 	</ItemGroup>
+
+	 <!--TrimmerRootDescriptor: XML-based linker config for AOT/trimming compatibility--> 
+	<ItemGroup>
+	  <TrimmerRootDescriptor Include="TrimmerRootDescriptor.xml" />
+	</ItemGroup>
 	<ItemGroup>
 	  <SDKReference Include="Microsoft.Services.Store.Engagement, Version=10.0" />
 	</ItemGroup>
 	<Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Services\UNOversalTemplate.Services.projitems" Label="Shared" />
-	<Import Project="..\..\UNOversalTemplate\UNOversalTemplate.IoC.DryIoC\UNOversalTemplate.IoC.DryIoC.projitems" Label="Shared" />
 	<Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Core\UNOversalTemplate.Core.projitems" Label="Shared" />
 	<Import Project="..\..\Project2FA.Shared\Project2FA.Shared.projitems" Label="Shared" />
+	<Import Project="..\..\UNOversalTemplate\UNOversalTemplate.IoC.MS\UNOversalTemplate.IoC.MS.projitems" Label="Shared" />
 </Project>

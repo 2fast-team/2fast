@@ -23,6 +23,9 @@ using System.Collections.Generic;
 using UNOversal.Services.Serialization;
 
 #if WINDOWS_UWP
+using System.Collections;
+using System.ComponentModel;
+using DependencyCollectionViewSource = Project2FA.UWP.Controls.CollectionViewSource;
 using Project2FA.UWP.Services;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml;
@@ -83,6 +86,25 @@ namespace Project2FA.ViewModels
         private int _selectedItem;
         private bool _activatedProVersion;
 
+#if WINDOWS_UWP
+        private readonly DependencyCollectionViewSource _dependencyCollectionViewSource = new DependencyCollectionViewSource
+        {
+            IsSourceGrouped = true,
+            ItemsPath = "Items"
+        };
+#endif
+
+#if WINDOWS_UWP
+        public IEnumerable DependencyGroups => _dependencyCollectionViewSource.View != null
+            ? (IEnumerable)_dependencyCollectionViewSource.View.CollectionGroups
+            : Array.Empty<object>();
+#endif
+
+        public SettingPageViewModel()
+        {
+            
+        }
+
 
         public SettingPageViewModel(IDialogService dialogService, 
             ISecretService secretService,
@@ -101,6 +123,10 @@ namespace Project2FA.ViewModels
             PurchaseAddOnService = new PurchaseAddOnService(loggingService);
 #else
             AboutPartViewModel  = new AboutPartViewModel(loggingService,serializationService);
+#endif
+#if WINDOWS_UWP
+            AboutPartViewModel.PropertyChanged += AboutPartViewModel_PropertyChanged;
+            _dependencyCollectionViewSource.Source = AboutPartViewModel.Groups;
 #endif
             RateAppCommand = new RelayCommand(() =>
             {
@@ -156,6 +182,17 @@ namespace Project2FA.ViewModels
             //SendMailCommand = new AsyncRelayCommand(SendMail);
         }
 
+#if WINDOWS_UWP
+        private void AboutPartViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(AboutPartViewModel.Groups) && sender is AboutPartViewModel aboutPartViewModel)
+            {
+                _dependencyCollectionViewSource.Source = aboutPartViewModel.Groups;
+                OnPropertyChanged(nameof(DependencyGroups));
+            }
+        }
+#endif
+
         public void Initialize(INavigationParameters parameters)
         {
             if (parameters.TryGetValue<int>("PivotItem", out int selectedItem))
@@ -202,6 +239,14 @@ namespace Project2FA.ViewModels
         {
             if (disposing)
             {
+#if WINDOWS_UWP
+                if (AboutPartViewModel != null)
+                {
+                    AboutPartViewModel.PropertyChanged -= AboutPartViewModel_PropertyChanged;
+                }
+
+                _dependencyCollectionViewSource.View?.Dispose();
+#endif
                 AboutPartViewModel = null;
             }
         }
@@ -474,7 +519,25 @@ namespace Project2FA.ViewModels
             set
             {
                 _settings.PrideMonthDesign = value;
+                if (value)
+                {
+                    FontRainDesign = false;
+                }
                 OnPropertyChanged(nameof(PrideMonthDesign));
+            }
+        }
+
+        public bool FontRainDesign
+        {
+            get => _settings.FontRainDesign;
+            set
+            {
+                _settings.FontRainDesign = value;
+                if (value)
+                {
+                    PrideMonthDesign = false;
+                }
+                OnPropertyChanged(nameof(FontRainDesign));
             }
         }
 

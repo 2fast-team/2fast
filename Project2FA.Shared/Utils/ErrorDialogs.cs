@@ -71,16 +71,9 @@ namespace Project2FA.Utils
 #if !WINDOWS_UWP
             dialog.XamlRoot = WinUIWindow.Current.Content.XamlRoot;
 #endif
-#if WINDOWS_UWP
             MarkdownTextBlock markdown = new MarkdownTextBlock();
             markdown.Text = Resources.AuthorizationFileSystemContentDialogDescription;
             dialog.Content = markdown;
-#else
-            TextBlock textBlock = new TextBlock();
-            textBlock.Text = Resources.AuthorizationFileSystemContentDialogDescription;
-            textBlock.TextWrapping = TextWrapping.WrapWholeWords;
-            dialog.Content = textBlock;
-#endif
 #pragma warning disable AsyncFixer03 // Fire-and-forget async-void methods or delegates
             dialog.PrimaryButtonCommand = new RelayCommand(async () =>
             {

@@ -2,9 +2,9 @@
 using CommunityToolkit.Mvvm.Input;
 using Project2FA.Core;
 using Project2FA.Repository.Models;
-using Project2FA.Services;
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,8 +12,7 @@ using UNOversal.Ioc;
 using UNOversal.Services.Dialogs;
 using UNOversal.Services.Secrets;
 using UNOversal.Services.Serialization;
-using DryIoc.FastExpressionCompiler.LightExpression;
-
+using System.Windows.Input;
 
 #if WINDOWS_UWP
 using Windows.UI.Xaml;
@@ -26,15 +25,12 @@ namespace Project2FA.ViewModels
 {
     public partial class WebDAVAuthContentDialogViewModel : ObservableObject, IDialogInitialize
     {
-        // ── observable fields ───────────────────────────────────────────────────
-        //[ObservableProperty]
-        //[NotifyPropertyChangedFor(nameof(IsFlowV2))]
-        //[NotifyPropertyChangedFor(nameof(IsFlowV2Inverse))]
-        //[NotifyPropertyChangedFor(nameof(IsPolling))]
-        //[NotifyPropertyChangedFor(nameof(IsPollingInverse))]
-        //[NotifyPropertyChangedFor(nameof(IsNotPolling))]
+        public ICommand StartLoginFlowV2Command { get; }
 
-
+        public WebDAVAuthContentDialogViewModel()
+        {
+            StartLoginFlowV2Command = new AsyncRelayCommand(StartLoginFlowV2Async);
+        }
         private bool _useEmbeddedWebView;
         public bool UseEmbeddedWebView
         {
@@ -44,6 +40,8 @@ namespace Project2FA.ViewModels
                 if(SetProperty(ref _useEmbeddedWebView, value))
                 {
                     OnUseEmbeddedWebViewChanged(value);
+                    OnPropertyChanged(nameof(IsFlowV2));
+                    OnPropertyChanged(nameof(IsFlowV2Inverse));
                 }
             }
         }
@@ -66,7 +64,14 @@ namespace Project2FA.ViewModels
         public bool IsSuccessFlag
         {
             get => _isSuccessFlag;
-            set => SetProperty(ref _isSuccessFlag, value);
+            set
+            {
+                if (SetProperty(ref _isSuccessFlag, value))
+                {
+                    OnPropertyChanged(nameof(IsSuccess));
+                    OnPropertyChanged(nameof(IsSuccessInverse));
+                }
+            }
         }
 
         private bool _isError;
@@ -114,12 +119,13 @@ namespace Project2FA.ViewModels
         // cancellation for the poll loop
         private CancellationTokenSource _pollCts;
 
-        // ── Visibility-typed computed properties (used by x:Bind in XAML) ──────
-        public Visibility IsFlowV2 => UseEmbeddedWebView ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility IsFlowV2Inverse => UseEmbeddedWebView ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility IsPolling => IsPollingFlag ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility IsPollingInverse => IsPollingFlag ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility IsSuccess => IsSuccessFlag ? Visibility.Visible : Visibility.Collapsed;
+        // ── Computed state properties used by x:Bind in XAML ────────────────────
+        public bool IsFlowV2 => UseEmbeddedWebView ? false : true;
+        public bool IsFlowV2Inverse => UseEmbeddedWebView ? true : false;
+        public bool IsPolling => IsPollingFlag ? true : false;
+        public bool IsPollingInverse => IsPollingFlag ? false : true;
+        public bool IsSuccess => IsSuccessFlag ? true : false;
+        public bool IsSuccessInverse => !IsSuccessFlag;
 
         // ── bool inverse of IsPollingFlag (safe for IsEnabled bindings) ─────────
         public bool IsNotPolling => !IsPollingFlag;
@@ -131,7 +137,7 @@ namespace Project2FA.ViewModels
             {
                 ServerAddress = addr.TrimEnd('/');
             }
-            UseEmbeddedWebView = false; // v2 is the default
+            UseEmbeddedWebView = false; // Prefer Login Flow v2; embedded WebView is the legacy fallback.
         }
 
         // ── react to mode changes ───────────────────────────────────────────────
@@ -152,7 +158,6 @@ namespace Project2FA.ViewModels
         }
 
         // ── Login Flow v2: initiate ─────────────────────────────────────────────
-        [RelayCommand]
         public async Task StartLoginFlowV2Async()
         {
             IsError = false;
@@ -176,7 +181,8 @@ namespace Project2FA.ViewModels
             try
             {
                 using var http = new HttpClient();
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("2fast/1.0");
+                ConfigureHttpVersion(http);
+                http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
                 var httpResponse = await http.PostAsync(initUrl, content: null);
                 if (!httpResponse.IsSuccessStatusCode)
                 {
@@ -198,17 +204,34 @@ namespace Project2FA.ViewModels
                 return;
             }
 
-            if (flowResponse?.Poll == null || string.IsNullOrEmpty(flowResponse.Login))
+            if (flowResponse?.Poll == null
+                || string.IsNullOrEmpty(flowResponse.Login)
+                || !Uri.TryCreate(flowResponse.Login, UriKind.Absolute, out var loginUri)
+                || (loginUri.Scheme != Uri.UriSchemeHttp && loginUri.Scheme != Uri.UriSchemeHttps))
             {
                 IsError = true;
                 ErrorMessage = Strings.Resources.WebDAVAuthFlowV2InvalidResponse;
                 return;
             }
 
-            LoginUrl = flowResponse.Login;
+            LoginUrl = loginUri.AbsoluteUri;
             IsPollingFlag = true;
             OnPropertyChanged(nameof(IsPolling));
             OnPropertyChanged(nameof(IsPollingInverse));
+
+            try
+            {
+                if (!await Windows.System.Launcher.LaunchUriAsync(loginUri))
+                {
+                    IsError = true;
+                    ErrorMessage = Strings.Resources.WebDAVAuthFlowV2BrowserLaunchFailed;
+                }
+            }
+            catch (Exception ex)
+            {
+                IsError = true;
+                ErrorMessage = $"{Strings.Resources.WebDAVAuthFlowV2BrowserLaunchFailed} {ex.Message}";
+            }
 
             _pollCts?.Cancel();
             _pollCts = new CancellationTokenSource(TimeSpan.FromMinutes(20));
@@ -221,7 +244,8 @@ namespace Project2FA.ViewModels
             var secretService = App.Current.Container.Resolve<ISecretService>();
 
             using var http = new HttpClient();
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("2fast/1.0");
+            ConfigureHttpVersion(http);
+            http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
 
             while (!ct.IsCancellationRequested)
             {
@@ -255,6 +279,8 @@ namespace Project2FA.ViewModels
                             // Keep ServerAddress in sync so callers can read it back
                             ServerAddress = server;
                             IsPollingFlag = false;
+                            IsError = false;
+                            ErrorMessage = null;
                             IsSuccessFlag = true;
                             OnPropertyChanged(nameof(IsPolling));
                             OnPropertyChanged(nameof(IsPollingInverse));
@@ -296,6 +322,18 @@ namespace Project2FA.ViewModels
                 ErrorMessage = Strings.Resources.WebDAVAuthFlowV2Timeout;
             }
         }
+
+        private static void ConfigureHttpVersion(HttpClient http)
+        {
+#if NET5_0_OR_GREATER
+            http.DefaultRequestVersion = HttpVersion.Version20;
+            http.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+#endif
+            http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+            http.DefaultRequestHeaders.Add("OCS-APIREQUEST", "true");
+        }
+
+        private static string UserAgent => $"2fast/{Environment.MachineName}";
 
         public void CancelPolling()
         {

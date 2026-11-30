@@ -43,17 +43,26 @@ namespace Project2FA.ViewModels
 #endif
     public partial class NewDataFilePageViewModel : DatafileViewModelBase
     {
-        private IFileService FileService { get; }
+        private IFileService FileService { get; set; }
 
-        private IDialogService DialogService { get; }
-        private ISerializationService SerializationService { get; }
-        private INavigationService NaviationService { get; }
-        public ICommand SetAndCreateLocalDatafileCommand { get; }
-        public ICommand SetAndCreateWebDAVDatafileCommand { get; }
-        private ILoggingService LoggingService { get; }
+        private IDialogService DialogService { get; set; }
+        private ISerializationService SerializationService { get; set; }
+        private INavigationService NaviationService { get; set; }
+        public ICommand SetAndCreateLocalDatafileCommand { get; private set; }
+        public ICommand SetAndCreateWebDAVDatafileCommand { get; private set; }
+        public ICommand WebDAVFlowLoginCommand { get; private set; }
+        private ILoggingService LoggingService { get; set; }
         private bool _selectWebDAV;
 
         private string _errorText, _folderPath;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        public NewDataFilePageViewModel()
+        {
+            
+        }
 
         /// <summary>
         /// Constructor
@@ -104,6 +113,16 @@ namespace Project2FA.ViewModels
             });
 
             WebDAVLoginCommand = new AsyncRelayCommand(WebDAVLoginCommandTask);
+
+            WebDAVFlowLoginCommand = new AsyncRelayCommand(WebDAVFlowLoginCommandTask);
+        }
+
+        private async Task WebDAVFlowLoginCommandTask()
+        {
+            var dialog = new WebDAVAuthContentDialog();
+            var param = new DialogParameters();
+            param.Add("serverAddress", ServerAddress);
+            await DialogService.ShowDialogAsync(dialog, param);
         }
 
         /// <summary>

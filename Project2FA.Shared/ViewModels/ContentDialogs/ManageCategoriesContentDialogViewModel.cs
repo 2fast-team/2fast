@@ -19,10 +19,6 @@ using Windows.Storage;
 using CommunityToolkit.WinUI.Collections;
 using UNOversal.Services.Serialization;
 
-
-
-
-
 #if WINDOWS_UWP
 using Windows.UI.Xaml.Controls;
 #else
@@ -44,7 +40,6 @@ namespace Project2FA.ViewModels
 
         public ObservableCollection<FontIdentifikationModel> IconSourceCollection { get; private set; } = new ObservableCollection<FontIdentifikationModel>();
         public ObservableCollection<CategoryModel> TempGlobalCategories { get; private set; } = new ObservableCollection<CategoryModel>();
-        private FontIdentifikationModel _selectedComboBoxItem;
         private string _label;
 
         public ManageCategoriesContentDialogViewModel(ISerializationService serializationService)
@@ -75,7 +70,14 @@ namespace Project2FA.ViewModels
             for (int i = 0; i < DataService.Instance.GlobalCategories.Count; i++)
             {
                 // clone the item without a reference
-                TempGlobalCategories.Add((CategoryModel)DataService.Instance.GlobalCategories[i].Clone());
+                CategoryModel category = (CategoryModel)DataService.Instance.GlobalCategories[i].Clone();
+                category.AvailableIcons = ACVCollection;
+                category.DeleteCommand = DeleteCategoryCommand;
+                if (uint.TryParse(category.UnicodeIndex, out uint unicodeIndex))
+                {
+                    category.SelectedIconItem = IconSourceCollection.FirstOrDefault(icon => icon.UnicodeIndex == unicodeIndex);
+                }
+                TempGlobalCategories.Add(category);
             }
 
         }
@@ -102,6 +104,9 @@ namespace Project2FA.ViewModels
                     IsSelected = false,
                     UnicodeString = SelectedIconItem.UnicodeString,
                     UnicodeIndex = SelectedIconItem.UnicodeIndex.ToString(),
+                    SelectedIconItem = SelectedIconItem,
+                    AvailableIcons = ACVCollection,
+                    DeleteCommand = DeleteCategoryCommand,
                     Name = Label });
             }
             else
@@ -166,9 +171,5 @@ namespace Project2FA.ViewModels
             get => _canCreate; 
             set => SetProperty(ref _canCreate, value);
         }
-        public FontIdentifikationModel SelectedComboBoxItem 
-        { 
-            get => _selectedComboBoxItem;
-            set => SetProperty(ref _selectedComboBoxItem, value); }
     }
 }

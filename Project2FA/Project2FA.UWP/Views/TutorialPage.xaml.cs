@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Labs.WinUI.MarkdownTextBlock;
 using CommunityToolkit.WinUI;
+using HtmlAgilityPack;
 using Microsoft.UI.Xaml.Controls;
 using Project2FA.UWP.Controls;
 using Project2FA.ViewModels;
@@ -38,7 +39,10 @@ namespace Project2FA.UWP.Views
         /// <param name="title"></param>
         /// <param name="content"></param>
         /// <returns></returns>
-        private async Task CreateTeachingTip(FrameworkElement element,string title, string content)
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(TeachingTip))]
+#endif
+        private async Task CreateTeachingTip(FrameworkElement? element,string title, string content)
         {
             var control = MainGrid.FindDescendant(nameof(TeachingTip));
             if (control != null)
@@ -72,6 +76,9 @@ namespace Project2FA.UWP.Views
             }
         }
 
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+#endif
         private void BTN_SetFavourite_Click(object sender, RoutedEventArgs e)
         {
             if (sender as FrameworkElement != null)
@@ -80,6 +87,9 @@ namespace Project2FA.UWP.Views
             }
         }
 
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+#endif
         private void BTN_CopyCode_Click(object sender, RoutedEventArgs e)
         {
             if (sender as FrameworkElement != null)
@@ -88,6 +98,9 @@ namespace Project2FA.UWP.Views
             }
         }
 
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+#endif
         private void BTN_ShowCode_Click(object sender, RoutedEventArgs e)
         {
             if (sender as FrameworkElement != null)
@@ -96,6 +109,9 @@ namespace Project2FA.UWP.Views
             }
         }
 
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+#endif
         private void TutorialPageItemMoreBTN_Click(object sender, RoutedEventArgs e)
         {
             if (sender as FrameworkElement != null)
@@ -104,6 +120,9 @@ namespace Project2FA.UWP.Views
             }
         }
 
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(TeachingTip))]
+#endif
         private void FV_Tutorials_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ViewModel != null && ViewModel.SelectedIndex == 4)

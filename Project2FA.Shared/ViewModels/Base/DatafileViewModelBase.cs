@@ -21,10 +21,12 @@ using System.Net;
 #if WINDOWS_UWP
 using Project2FA.UWP;
 using Project2FA.UWP.Views;
+using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 #else
 using Project2FA.UnoApp;
 using Project2FA.Uno.Views;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 #endif
 
@@ -53,6 +55,8 @@ namespace Project2FA.ViewModels
         private bool _isWebDAVCreationButtonEnable;
         private bool _webDAVLoginError;
         private bool _webDAVCredentialsEntered;
+
+        private bool _isWebDAVServerAddressValid;
 
         public ICommand PrimaryButtonCommand { get; internal set; }
         public ICommand ChangePathCommand { get; internal set; }
@@ -190,8 +194,9 @@ namespace Project2FA.ViewModels
         /// <summary>
         /// Checks the status of the web dav server
         /// </summary>
-        public async Task<(bool success, Status result)> CheckServerStatus()
+        public async Task<(bool success, Status? result)> CheckServerStatus()
         {
+            IsWebDAVServerAddressValid = false;
             INetworkService networkService = App.Current.Container.Resolve<INetworkService>();
 
             if (await networkService.GetIsInternetAvailableAsync())
@@ -203,6 +208,7 @@ namespace Project2FA.ViewModels
                     {
                         if (result.Installed && result.Maintenance == false)
                         {
+                            IsWebDAVServerAddressValid = true;
                             return (true, result);
                         }
                     }
@@ -215,7 +221,6 @@ namespace Project2FA.ViewModels
 #endif
                     return (false, null);
                 }
-
             }
             else
             {
@@ -555,8 +560,16 @@ namespace Project2FA.ViewModels
         public bool ShowError
         {
             get => _showError;
-            set => SetProperty(ref _showError, value);
+            set
+            {
+                if (SetProperty(ref _showError, value))
+                {
+                    OnPropertyChanged(nameof(ErrorVisibility));
+                }
+            }
         }
+
+        public Visibility ErrorVisibility => ShowError ? Visibility.Visible : Visibility.Collapsed;
 
         public bool WebDAVDatafilePropertiesEnabled
         {
@@ -598,7 +611,12 @@ namespace Project2FA.ViewModels
             get => _webDAVCredentialsEntered;
             set => SetProperty(ref _webDAVCredentialsEntered, value);
         }
+        public bool IsWebDAVServerAddressValid 
+        { 
+            get => _isWebDAVServerAddressValid;
+            set => SetProperty(ref _isWebDAVServerAddressValid, value);
+        }
 
-#endregion
+        #endregion
     }
 }

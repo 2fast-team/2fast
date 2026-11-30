@@ -145,10 +145,9 @@
                                                         MinHeight="34"
                                                         SelectedValuePath="UnicodeIndex"
                                                         MaxDropDownHeight="250"
-                                                        SelectedItem="{Binding DataContext.SelectedComboBoxItem, ElementName=Page,Mode=TwoWay}"
+                                                        SelectedItem="{x:Bind SelectedIconItem, Mode=TwoWay}"
                                                         ItemTemplate="{StaticResource SymbolListTemplate}"
-                                                        ItemsSource="{Binding DataContext.ACVCollection, ElementName=Page, Mode=OneWay}" 
-                                                        Loaded="CB_CategoryModel_Loaded"/>
+                                                        ItemsSource="{x:Bind AvailableIcons, Mode=OneWay}" />
                                                 </AppBarElementContainer>
                                                 <AppBarButton 
                                                     Icon="Accept" 
@@ -192,8 +191,8 @@
                                     CornerRadius="99"
                                     Width="40"
                                     Height="40"
-                                    CommandParameter="{Binding}"
-                                    Command="{Binding DataContext.DeleteCategoryCommand, ElementName=Page, Mode=OneWay}">
+                                    CommandParameter="{x:Bind}"
+                                    Command="{x:Bind DeleteCommand, Mode=OneWay}">
                                     <FontIcon FontSize="12" Glyph="&#xE74D;"/>
                                 </Button>
                             </Grid>

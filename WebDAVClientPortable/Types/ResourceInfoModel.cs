@@ -99,7 +99,7 @@ namespace WebDAVClient.Types
         /// <returns></returns>
         public string Serialize()
         {
-            return JsonSerializer.Serialize(this);
+            return JsonSerializer.Serialize(this, WebDAVJsonContext.Default.ResourceInfoModel);
         }
 
         #region Nextcloud specific

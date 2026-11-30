@@ -1,4 +1,5 @@
-﻿using Project2FA.Extensions;
+﻿#nullable enable
+using Project2FA.Extensions;
 using Project2FA.ViewModels;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -7,7 +8,8 @@ namespace Project2FA.UWP.Views
 {
     public sealed partial class SettingPage : Page
     {
-        public SettingPageViewModel ViewModel => DataContext as SettingPageViewModel;
+        public SettingPageViewModel? ViewModel => DataContext as SettingPageViewModel;
+
         public SettingPage()
         {
             this.InitializeComponent();

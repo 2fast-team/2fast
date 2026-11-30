@@ -23,7 +23,7 @@
         <!--<ResourceDictionary Source="ms-appx:///Styles/Generic/SettingsCard.xaml" />-->
         <!--<ResourceDictionary Source="ms-appx:///Styles/Generic/SettingsExpander.xaml" />-->
         <ResourceDictionary Source="ms-appx:///Styles/Generic/AppBarToggleButton.xaml" />
-
+        <ResourceDictionary Source="ms-appx:///Styles/Generic/BreadcrumbBar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <FontFamily x:Key="SimpleIcons">ms-appx:///Assets/Fonts/SimpleIcons.ttf#Simple Icons</FontFamily>
@@ -251,6 +251,8 @@
         <Setter Property="PrimaryButtonStyle" Value="{ThemeResource ButtonRevealStyle}" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundBrush}"/>
     </Style>
+    
+    
 
     <!--<Style TargetType="ctwc:SettingsExpander" BasedOn="{StaticResource DefaultSettingsExpanderStyle}">
         <Setter Property="Background" Value="{ThemeResource SettingsCardBackground}" />

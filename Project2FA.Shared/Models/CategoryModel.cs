@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Project2FA.Services;
 using System;
+using System.Collections;
+using System.Windows.Input;
 using System.Text.Json.Serialization;
 
 
@@ -33,6 +35,21 @@ namespace Project2FA.Repository.Models
             get => _unicodeIndex; 
             set => SetProperty(ref _unicodeIndex, value);
         }
+
+        private FontIdentifikationModel _selectedIconItem;
+
+        [JsonIgnore]
+        public FontIdentifikationModel SelectedIconItem
+        {
+            get => _selectedIconItem;
+            set => SetProperty(ref _selectedIconItem, value);
+        }
+
+        [JsonIgnore]
+        public IEnumerable AvailableIcons { get; set; }
+
+        [JsonIgnore]
+        public ICommand DeleteCommand { get; set; }
 
         private string _name;
         [JsonConverter(typeof(EncryptedStringConverter))]

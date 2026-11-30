@@ -10,7 +10,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:toolkit="using:Uno.UI.Toolkit"
     xmlns:utu="using:Uno.Toolkit.UI"
-    xmlns:animations="using:CommunityToolkit.WinUI.Animations"
     xmlns:extensions="using:Project2FA.Extensions"
     xmlns:ui="using:CommunityToolkit.WinUI"
     xmlns:models="using:Project2FA.Repository.Models"
@@ -152,12 +151,6 @@
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
-                            <animations:Implicit.ShowAnimations>
-                                <animations:OpacityAnimation Duration="0:0:1" From="0" To="1.0"/>
-                            </animations:Implicit.ShowAnimations>
-                            <!--<animations:Implicit.HideAnimations>
-                <animations:OpacityAnimation Duration="0:0:1" From="1" To="0.0"/>
-            </animations:Implicit.HideAnimations>-->
                         </StackPanel>
                     </Grid>
                     <TextBox 

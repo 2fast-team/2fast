@@ -1,0 +1,224 @@
+﻿using System;
+using System.Linq;
+using System.Numerics;
+using Microsoft.Graphics.Canvas;
+using Microsoft.Graphics.Canvas.Brushes;
+using Windows.UI;
+
+// This class generates a mask brush that can be used to create edge fade effects or gradient stop based masks for shaders.
+// from https://github.com/ghost1372/DevWinUI/tree/d24ab3cfa2c1572120886868f6a1ac81bd616d35/dev/DevWinUI.Shader
+
+namespace DevWinUI
+{
+    internal partial class EdgeFadeMaskRenderer : IDisposable
+    {
+        private enum MaskRenderMode { None, EdgeFade, GradientStops }
+
+        private CanvasCommandList? _maskCommandList;
+        private CanvasImageBrush? _maskBrush;
+
+        private MaskRenderMode _currentMode = MaskRenderMode.None;
+        private Windows.Foundation.Rect _lastBounds = new Windows.Foundation.Rect(0, 0, 0, 0);
+
+        private float _lastLeft = 0;
+        private float _lastTop = 0;
+        private float _lastRight = 0;
+        private float _lastBottom = 0;
+
+        private CanvasGradientStop[]? _lastStops;
+        private bool _lastIsVertical;
+
+        public CanvasImageBrush? Brush => _maskBrush;
+
+        public void Update(ICanvasResourceCreator resourceCreator, float width, float height,
+            float fadeLeftPercentage, float fadeTopPercentage, float fadeRightPercentage, float fadeBottomPercentage)
+        {
+            float fadeLeft = (fadeLeftPercentage / 100f) * (width / 2f);
+            float fadeTop = (fadeTopPercentage / 100f) * (height / 2f);
+            float fadeRight = (fadeRightPercentage / 100f) * (width / 2f);
+            float fadeBottom = (fadeBottomPercentage / 100f) * (height / 2f);
+
+            var bounds = new Windows.Foundation.Rect(0, 0, width, height);
+            UpdateCore(resourceCreator, bounds, fadeLeft, fadeTop, fadeRight, fadeBottom);
+        }
+
+        public void Update(ICanvasResourceCreator resourceCreator, Windows.Foundation.Rect targetRect, float fadeWidth)
+        {
+            UpdateCore(resourceCreator, targetRect, fadeWidth, fadeWidth, fadeWidth, fadeWidth);
+        }
+
+        public void Update(ICanvasResourceCreator resourceCreator, Windows.Foundation.Rect targetRect,
+            float fadeLeft, float fadeTop, float fadeRight, float fadeBottom)
+        {
+            UpdateCore(resourceCreator, targetRect, fadeLeft, fadeTop, fadeRight, fadeBottom);
+        }
+
+        private void UpdateCore(ICanvasResourceCreator resourceCreator, Windows.Foundation.Rect bounds,
+            float fadeLeft, float fadeTop, float fadeRight, float fadeBottom)
+        {
+            if (_currentMode == MaskRenderMode.EdgeFade &&
+                Math.Abs(_lastBounds.X - bounds.X) < 0.1f && Math.Abs(_lastBounds.Y - bounds.Y) < 0.1f &&
+                Math.Abs(_lastBounds.Width - bounds.Width) < 0.1f && Math.Abs(_lastBounds.Height - bounds.Height) < 0.1f &&
+                Math.Abs(_lastTop - fadeTop) < 0.1f && Math.Abs(_lastBottom - fadeBottom) < 0.1f &&
+                Math.Abs(_lastLeft - fadeLeft) < 0.1f && Math.Abs(_lastRight - fadeRight) < 0.1f &&
+                _maskBrush != null)
+            {
+                return;
+            }
+
+            _maskBrush?.Dispose();
+            _maskCommandList?.Dispose();
+
+            _maskCommandList = new CanvasCommandList(resourceCreator);
+
+            float width = (float)bounds.Width;
+            float height = (float)bounds.Height;
+            float startX = (float)bounds.X;
+            float startY = (float)bounds.Y;
+
+            using (var ds = _maskCommandList.CreateDrawingSession())
+            {
+                ds.Clear(Color.FromArgb(0, 0, 0, 0));
+
+                fadeLeft = Math.Clamp(fadeLeft, 0, width / 2f);
+                fadeRight = Math.Clamp(fadeRight, 0, width / 2f);
+                fadeTop = Math.Clamp(fadeTop, 0, height / 2f);
+                fadeBottom = Math.Clamp(fadeBottom, 0, height / 2f);
+
+                float centerW = width - fadeLeft - fadeRight;
+                float centerH = height - fadeTop - fadeBottom;
+
+                if (centerW > 0 && centerH > 0) ds.FillRectangle(fadeLeft, fadeTop, centerW, centerH, Colors.White);
+
+                if (fadeTop > 0 && centerW > 0)
+                {
+                    using var topBrush = new CanvasLinearGradientBrush(resourceCreator, Colors.Transparent, Colors.White) { StartPoint = new Vector2(0, 0), EndPoint = new Vector2(0, fadeTop) };
+                    ds.FillRectangle(fadeLeft, 0, centerW, fadeTop, topBrush);
+                }
+
+                if (fadeBottom > 0 && centerW > 0)
+                {
+                    using var bottomBrush = new CanvasLinearGradientBrush(resourceCreator, Colors.White, Colors.Transparent) { StartPoint = new Vector2(0, height - fadeBottom), EndPoint = new Vector2(0, height) };
+                    ds.FillRectangle(fadeLeft, height - fadeBottom, centerW, fadeBottom, bottomBrush);
+                }
+
+                if (fadeLeft > 0 && centerH > 0)
+                {
+                    using var leftBrush = new CanvasLinearGradientBrush(resourceCreator, Colors.Transparent, Colors.White) { StartPoint = new Vector2(0, 0), EndPoint = new Vector2(fadeLeft, 0) };
+                    ds.FillRectangle(0, fadeTop, fadeLeft, centerH, leftBrush);
+                }
+
+                if (fadeRight > 0 && centerH > 0)
+                {
+                    using var rightBrush = new CanvasLinearGradientBrush(resourceCreator, Colors.White, Colors.Transparent) { StartPoint = new Vector2(width - fadeRight, 0), EndPoint = new Vector2(width, 0) };
+                    ds.FillRectangle(width - fadeRight, fadeTop, fadeRight, centerH, rightBrush);
+                }
+
+                DrawCorner(resourceCreator, ds, 0, 0, fadeLeft, fadeTop, new Vector2(fadeLeft, fadeTop));
+                DrawCorner(resourceCreator, ds, width - fadeRight, 0, fadeRight, fadeTop, new Vector2(width - fadeRight, fadeTop));
+                DrawCorner(resourceCreator, ds, 0, height - fadeBottom, fadeLeft, fadeBottom, new Vector2(fadeLeft, height - fadeBottom));
+                DrawCorner(resourceCreator, ds, width - fadeRight, height - fadeBottom, fadeRight, fadeBottom, new Vector2(width - fadeRight, height - fadeBottom));
+            }
+
+            _maskBrush = new CanvasImageBrush(resourceCreator, _maskCommandList)
+            {
+                SourceRectangle = new Windows.Foundation.Rect(0, 0, width, height),
+                Transform = Matrix3x2.CreateTranslation(startX, startY)
+            };
+
+            _currentMode = MaskRenderMode.EdgeFade;
+            _lastBounds = bounds;
+            _lastTop = fadeTop;
+            _lastBottom = fadeBottom;
+            _lastLeft = fadeLeft;
+            _lastRight = fadeRight;
+        }
+
+        private void DrawCorner(ICanvasResourceCreator resourceCreator, CanvasDrawingSession ds,
+            float x, float y, float w, float h, Vector2 center)
+        {
+            if (w <= 0 || h <= 0) return;
+            using var radialBrush = new CanvasRadialGradientBrush(resourceCreator, Colors.White, Colors.Transparent) { Center = center, RadiusX = w, RadiusY = h };
+            ds.FillRectangle(x, y, w, h, radialBrush);
+        }
+
+        public void Update(ICanvasResourceCreator resourceCreator, Windows.Foundation.Rect bounds, CanvasGradientStop[] stops, bool isVertical = true)
+        {
+            if (_currentMode == MaskRenderMode.GradientStops &&
+                Math.Abs(_lastBounds.X - bounds.X) < 0.1f && Math.Abs(_lastBounds.Y - bounds.Y) < 0.1f &&
+                Math.Abs(_lastBounds.Width - bounds.Width) < 0.1f && Math.Abs(_lastBounds.Height - bounds.Height) < 0.1f &&
+                _lastIsVertical == isVertical &&
+                AreStopsEqual(_lastStops, stops) &&
+                _maskBrush != null)
+            {
+                return;
+            }
+
+            _maskBrush?.Dispose();
+            _maskCommandList?.Dispose();
+            _maskCommandList = new CanvasCommandList(resourceCreator);
+
+            float width = (float)bounds.Width;
+            float height = (float)bounds.Height;
+            float startX = (float)bounds.X;
+            float startY = (float)bounds.Y;
+
+            using (var ds = _maskCommandList.CreateDrawingSession())
+            {
+                ds.Clear(Color.FromArgb(0, 0, 0, 0));
+
+                Vector2 startPoint = new Vector2(0, 0);
+                Vector2 endPoint = isVertical ? new Vector2(0, height) : new Vector2(width, 0);
+
+                using var multiStopBrush = new CanvasLinearGradientBrush(resourceCreator, stops)
+                {
+                    StartPoint = startPoint,
+                    EndPoint = endPoint
+                };
+
+                ds.FillRectangle(0, 0, width, height, multiStopBrush);
+            }
+
+            _maskBrush = new CanvasImageBrush(resourceCreator, _maskCommandList)
+            {
+                SourceRectangle = new Windows.Foundation.Rect(0, 0, width, height),
+                Transform = Matrix3x2.CreateTranslation(startX, startY)
+            };
+
+            _currentMode = MaskRenderMode.GradientStops;
+            _lastBounds = bounds;
+            _lastIsVertical = isVertical;
+            _lastStops = stops.ToArray();
+        }
+
+        private bool AreStopsEqual(CanvasGradientStop[]? a, CanvasGradientStop[]? b)
+        {
+            if (a == null && b == null) return true;
+            if (a == null || b == null) return false;
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++)
+            {
+                if (Math.Abs(a[i].Position - b[i].Position) > 0.001f || a[i].Color != b[i].Color)
+                    return false;
+            }
+            return true;
+        }
+
+        public void Dispose()
+        {
+            _maskBrush?.Dispose();
+            _maskBrush = null;
+            _maskCommandList?.Dispose();
+            _maskCommandList = null;
+
+            _currentMode = MaskRenderMode.None;
+            _lastBounds = new Windows.Foundation.Rect(0, 0, 0, 0);
+            _lastLeft = 0;
+            _lastTop = 0;
+            _lastRight = 0;
+            _lastBottom = 0;
+            _lastStops = null;
+            _lastIsVertical = false;
+        }
+    }
+}

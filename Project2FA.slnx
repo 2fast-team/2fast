@@ -45,7 +45,7 @@
   <Folder Name="/UnitTests/" />
   <Folder Name="/UNOversalTemplate/">
     <Project Path="UNOversalTemplate/UNOversalTemplate.Core/UNOversalTemplate.Core.shproj" />
-    <Project Path="UNOversalTemplate/UNOversalTemplate.IoC.DryIoC/UNOversalTemplate.IoC.DryIoC.shproj" />
+    <Project Path="UNOversalTemplate/UNOversalTemplate.IoC.MS/UNOversalTemplate.IoC.MS.shproj" Id="4657cf73-768a-4f51-a07b-c4adda781e0d" />
     <Project Path="UNOversalTemplate/UNOversalTemplate.Services/UNOversalTemplate.Services.shproj" />
   </Folder>
   <Project Path="BiometryService/src/BiometryService.Abstractions/BiometryService.Abstractions.csproj">

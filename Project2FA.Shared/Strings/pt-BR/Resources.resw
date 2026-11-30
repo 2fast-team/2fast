@@ -298,7 +298,7 @@ Importante: Você precisa digitar a senha sempre que iniciar o aplicativo!</valu
   <data name="NewDatafileContentDialogMain.Title" xml:space="preserve">
     <value>Criar arquivo de dados</value>
   </data>
-  <data name="NewDatafileContentDialogPath.Header" xml:space="preserve">
+  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
     <value>Caminho</value>
   </data>
   <data name="NewDatafileContentDialogPivotItemKind.Header" xml:space="preserve">
@@ -1032,7 +1032,7 @@ Sincronize a hora nas configurações.</value>
   <data name="ShellPageWarnInfo" xml:space="preserve">
     <value>Proteção de gravação de tela não ativa</value>
   </data>
-  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
+  <data name="NewDatafileWebDAVFolderPath.Header" xml:space="preserve">
     <value>Caminho da pasta WebDAV</value>
   </data>
   <data name="AccountCodePageTitle" xml:space="preserve">
@@ -1472,5 +1472,74 @@ O aplicativo suporta uma configuração de MDM para o gerenciamento centralizado
   </data>
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Introdução</value>
+  </data>
+  <data name="WelcomePageBreadcrumbStart" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbNew" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLoad" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbWebDAV" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLocal" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbNewLocal" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbNewWebDAV" xml:space="preserve">
+    <value />
+  </data>
+  <data name="NewDatafileSetFolderPath.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLoadLocal" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLoadWebDAV" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
+    <value>A tecla Caps Lock está ativada.</value>
   </data>
 </root>

@@ -292,6 +292,12 @@ namespace Project2FA.Services
             set => _helper.TryWrite(nameof(PrideMonthDesign), value);
         }
 
+        public bool FontRainDesign
+        {
+            get => _helper.SafeRead(nameof(FontRainDesign), false);
+            set => _helper.TryWrite(nameof(FontRainDesign), value);
+        }
+
         public bool NTPServerStringIsMDMManaged
         {
             get => _helper.SafeRead(nameof(NTPServerStringIsMDMManaged), false);

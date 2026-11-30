@@ -9,7 +9,6 @@
     xmlns:ctwc="using:CommunityToolkit.WinUI.Controls"
     xmlns:extensions="using:Project2FA.Extensions"
     xmlns:models="using:Project2FA.Repository.Models"
-    xmlns:animations="using:CommunityToolkit.WinUI.Animations"
     xmlns:labs="using:CommunityToolkit.Labs.WinUI"
     xmlns:ui="using:CommunityToolkit.WinUI"
     xmlns:strings="using:Project2FA.Strings"
@@ -143,12 +142,6 @@
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
-                            <animations:Implicit.ShowAnimations>
-                                <animations:OpacityAnimation Duration="0:0:1" From="0" To="1.0"/>
-                            </animations:Implicit.ShowAnimations>
-                            <!--<animations:Implicit.HideAnimations>
-                <animations:OpacityAnimation Duration="0:0:1" From="1" To="0.0"/>
-            </animations:Implicit.HideAnimations>-->
                         </StackPanel>
                     </Grid>
 

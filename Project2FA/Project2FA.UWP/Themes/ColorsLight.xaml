@@ -11,6 +11,7 @@
     <SolidColorBrush x:Name="TranslucentBackgroundHighBrush" Opacity="0.9" Color="White"/>
     <SolidColorBrush x:Name="TranslucentBackgroundMediumBrush" Opacity="0.75" Color="White"/>
     <SolidColorBrush x:Name="TranslucentBackgroundLowBrush" Opacity="0.55" Color="White"/>
+    <SolidColorBrush x:Name="TranslucentMicaBackgroundBrush" Opacity="0.80" Color="White"/>
     
     <SolidColorBrush x:Name="ApplicationPageBackgroundThemeBrush" Color="White"/>
 

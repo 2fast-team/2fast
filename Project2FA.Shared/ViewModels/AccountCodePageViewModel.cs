@@ -87,12 +87,17 @@ namespace Project2FA.ViewModels
         private bool _codeVisibilityOptionEnabled;
         private bool _proFeatureRequest;
 
-
+        public AccountCodePageViewModel()
+        {             
+            
+        }
         public AccountCodePageViewModel(IDialogService dialogService, INavigationService navigationService, ILoggingService loggingService)
         {
             DialogService = dialogService;
             NavigationService = navigationService;
             LoggingService = loggingService;
+
+            App.ShellPageInstance.ShellViewInternal.IsPaneVisible = true;
 
             _dispatcherTOTPTimer = new DispatcherTimer();
             _dispatcherTOTPTimer.Interval = new TimeSpan(0, 0, 0, 1); //every second
@@ -353,16 +358,16 @@ namespace Project2FA.ViewModels
             //prevent the acccess for other Threads
             for (int i = 0; i < TwoFADataService.Collection.Count; i++)
             {
+                TwoFACodeModel model = TwoFADataService.Collection[i];
                 // Calculate remaining seconds directly from UTC epoch boundary — no drift accumulation.
-                double remaining = DataService.Instance.GetRemainingSeconds(TwoFADataService.Collection[i].Period);
-                if (Convert.ToInt32(remaining) <= 0 ||
-                    (Convert.ToInt32(TwoFADataService.Collection[i].Seconds) <= 0 && remaining > TwoFADataService.Collection[i].Period - 1))
+                double remaining = DataService.Instance.GetRemainingSeconds(model.Period);
+                if (remaining > model.Seconds)
                 {
                     await DataService.Instance.GenerateTOTP(i);
                 }
                 else
                 {
-                    TwoFADataService.Collection[i].Seconds = remaining;
+                    model.Seconds = remaining;
                 }
             }
             TwoFADataService.TOTPEventStopwatch.Restart();
@@ -619,12 +624,12 @@ namespace Project2FA.ViewModels
                         if (selectedGlobalCategories.Any())
                         {
                             // filter where the models have the selected categories and the input label
-                            TwoFADataService.ACVCollection.Filter = model => ((TwoFACodeModel)model).SelectedCategories.Where(sc =>
-                            selectedGlobalCategories.Any(gc => gc.Guid == sc.Guid)).Any() && ((TwoFACodeModel)model).Label.Contains(searchText, System.StringComparison.OrdinalIgnoreCase);
+                            TwoFADataService.ACVCollection.Filter = model => ((TwoFACodeModel)model).SelectedCategories?.Any(sc =>
+                            selectedGlobalCategories.Any(gc => gc.Guid == sc.Guid)) == true && ((TwoFACodeModel)model).Label.Contains(searchText, System.StringComparison.OrdinalIgnoreCase);
 
                             // set suggetion where the models have the selected categories and the input label
-                            var filteredCollection = TwoFADataService.Collection.Where(model => model.SelectedCategories.Where(sc =>
-                                selectedGlobalCategories.Any(gc => gc.Guid == sc.Guid)).Any() && model.Label.Contains(searchText, System.StringComparison.OrdinalIgnoreCase));
+                            var filteredCollection = TwoFADataService.Collection.Where(model => model.SelectedCategories?.Any(sc =>
+                                selectedGlobalCategories.Any(gc => gc.Guid == sc.Guid)) == true && model.Label.Contains(searchText, System.StringComparison.OrdinalIgnoreCase));
                             listSuggestion = listSuggestion.Where(ls => filteredCollection.Where(fc => fc.Label == ls.Label).Any()).ToList();
 
                             // add filtered collection to suggestion list
@@ -669,8 +674,8 @@ namespace Project2FA.ViewModels
                     {
                         var selectedGlobalCategories = TwoFADataService.GlobalCategories.Where(x => x.IsSelected == true).ToList();
                         // categories are selected and no search text
-                        TwoFADataService.ACVCollection.Filter = x => ((TwoFACodeModel)x).SelectedCategories.Where(sc =>
-                            selectedGlobalCategories.Any(gc => gc.Guid == sc.Guid)).Any();
+                        TwoFADataService.ACVCollection.Filter = x => ((TwoFACodeModel)x).SelectedCategories?.Any(sc =>
+                            selectedGlobalCategories.Any(gc => gc.Guid == sc.Guid)) == true;
                     }
                     else
                     {

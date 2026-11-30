@@ -2043,6 +2043,72 @@ namespace Project2FA.Strings{
         }
         #endregion
 
+        #region WebDAVAuthFlowV2BrowserLaunchFailed
+        public static string WebDAVAuthFlowV2BrowserLaunchFailed
+        {
+            get { return _resourceLoader.GetString("WebDAVAuthFlowV2BrowserLaunchFailed"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbLoad
+        public static string WelcomePageBreadcrumbLoad
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbLoad"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbLocal
+        public static string WelcomePageBreadcrumbLocal
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbLocal"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbNew
+        public static string WelcomePageBreadcrumbNew
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbNew"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbStart
+        public static string WelcomePageBreadcrumbStart
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbStart"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbNewLocal
+        public static string WelcomePageBreadcrumbNewLocal
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbNewLocal"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbNewWebDAV
+        public static string WelcomePageBreadcrumbNewWebDAV
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbNewWebDAV"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbLoadLocal
+        public static string WelcomePageBreadcrumbLoadLocal
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbLoadLocal"); }
+        }
+        #endregion
+
+        #region WelcomePageBreadcrumbLoadWebDAV
+        public static string WelcomePageBreadcrumbLoadWebDAV
+        {
+            get { return _resourceLoader.GetString("WelcomePageBreadcrumbLoadWebDAV"); }
+        }
+        #endregion
+
+
+
+
     }
 
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("DotNetPlus.ReswPlus", "2.1.3")]
@@ -2211,8 +2277,19 @@ namespace Project2FA.Strings{
             WebDAVAuthFlowV2InitFailed,
             WebDAVAuthFlowV2InvalidResponse,
             WebDAVAuthFlowV2PollFailed,
-            WebDAVAuthFlowV2Timeout
+            WebDAVAuthFlowV2Timeout,
+            WelcomePageBreadcrumbLoad,
+            WelcomePageBreadcrumbLocal,
+            WelcomePageBreadcrumbNew,
+            WelcomePageBreadcrumbStart,
+            WelcomePageBreadcrumbNewLocal,
+            WelcomePageBreadcrumbNewWebDAV,
+            WelcomePageBreadcrumbLoadLocal,
+            WelcomePageBreadcrumbLoadWebDAV
+
         }
+
+
 
         private static ResourceLoader _resourceLoader;
         static ResourcesExtension()

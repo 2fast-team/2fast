@@ -296,7 +296,7 @@ Wichtig: Das Passwort wird bei jedem Start zur Entschlüsselung und Nutzung der 
   <data name="NewDatafileContentDialogMain.Title" xml:space="preserve">
     <value>Datendatei erstellen</value>
   </data>
-  <data name="NewDatafileContentDialogPath.Header" xml:space="preserve">
+  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
     <value>Speicherort</value>
   </data>
   <data name="NewDatafileContentDialogPivotItemKind.Header" xml:space="preserve">
@@ -1027,7 +1027,7 @@ Bitte synchronisieren Sie die Uhrzeit in den Einstellungen.</value>
   <data name="ShellPageWarnInfo" xml:space="preserve">
     <value>Bildschirmaufnahme-Schutz nicht aktiv</value>
   </data>
-  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
+  <data name="NewDatafileWebDAVFolderPath.Header" xml:space="preserve">
     <value>WebDAV Ordnerpfad</value>
   </data>
   <data name="AccountCodePageTitle" xml:space="preserve">
@@ -1466,5 +1466,74 @@ Für die zentrale Verwaltung der Anwendung im Unternehmen unterstützt die Anwen
   </data>
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Erste Schritte</value>
+  </data>
+  <data name="WelcomePageBreadcrumbStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="WelcomePageBreadcrumbNew" xml:space="preserve">
+    <value>Datendatei erstellen</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLoad" xml:space="preserve">
+    <value>Datendatei laden</value>
+  </data>
+  <data name="WelcomePageBreadcrumbWebDAV" xml:space="preserve">
+    <value>WebDAV einrichten</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLocal" xml:space="preserve">
+    <value>Lokal</value>
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Neue Datendatei erstellen</value>
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>Erster Start</value>
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Description" xml:space="preserve">
+    <value>Vorhandene Datendatei laden</value>
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Header" xml:space="preserve">
+    <value>Wiederherstellung</value>
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Ordnerauswahl und Datei erstellen</value>
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>Lokale Datei</value>
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value>Dienstanmeldung und Datei erstellen</value>
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value>WebDAV Datei</value>
+  </data>
+  <data name="WelcomePageBreadcrumbNewLocal" xml:space="preserve">
+    <value>Lokal</value>
+  </data>
+  <data name="WelcomePageBreadcrumbNewWebDAV" xml:space="preserve">
+    <value>WebDAV</value>
+  </data>
+  <data name="NewDatafileSetFolderPath.Content" xml:space="preserve">
+    <value>Ordner wählen</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLoadLocal" xml:space="preserve">
+    <value>Lokal</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLoadWebDAV" xml:space="preserve">
+    <value>WebDAV</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Ordnerauswahl und Datei laden</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>Lokale Datei</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value>Dienstanmeldung und Datei laden</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value>WebDAV Datei</value>
+  </data>
+  <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
+    <value>Die Feststelltaste ist aktiviert.</value>
   </data>
 </root>

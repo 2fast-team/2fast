@@ -1,0 +1,75 @@
+<Page
+    x:Class="Project2FA.Uno.Views.LoadLocalViewWelcomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:strings="using:Project2FA.Strings"
+    Background="Transparent">
+
+    <Grid x:Name="RootGrid">
+        <ScrollViewer Margin="0,40,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12,0,12,0">
+                <TextBlock
+                    TextWrapping="Wrap"
+                    Text="~UseDatafileContentDialogLoadInfo.Text"
+                    x:Uid="UseDatafileContentDialogLoadInfo"
+                    Margin="0,10,0,10" />
+                <TextBox
+                    Text="{x:Bind ViewModel.LoadFileViewModel.DateFileName, Mode=TwoWay}"
+                    x:Uid="UseDatafileContentDialogFilename"
+                    IsReadOnly="True"
+                    Header="~UseDatafileContentDialogFilename.Header"
+                    Margin="0,5,0,5" />
+                <Button
+                    x:Uid="UseDatafileContentDialogChangeDatafile"
+                    Command="{x:Bind ViewModel.LoadFileViewModel.UseDatafileCommand}"
+                    Content="~UseDatafileContentDialogChangeDatafile.Content" />
+                <Border
+                    Margin="0,12"
+                    Background="{ThemeResource AppBarSeparatorForegroundThemeBrush}"
+                    Height="1" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox
+                        x:Name="PB_LocalPassword"
+                        x:Uid="Password"
+                        Password="{x:Bind ViewModel.LoadFileViewModel.Password, Mode=TwoWay}"
+                        Header="~Password.Header"
+                        InputScope="Password"
+                        KeyDown="PB_LocalPassword_KeyDown" />
+                    <HyperlinkButton
+                        Grid.Column="1"
+                        Height="36"
+                        Width="48"
+                        Padding="4"
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.ToolTipShowHelp}"
+                        Click="HLBTN_PasswordInfo"
+                        VerticalAlignment="Bottom">
+                        <FontIcon
+                            FontSize="20"
+                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                            Glyph="&#xE946;" />
+                    </HyperlinkButton>
+                </Grid>
+                <Border
+                    Margin="0,12"
+                    Background="{ThemeResource AppBarSeparatorForegroundThemeBrush}"
+                    Height="1" />
+                <TextBox
+                    Text="{x:Bind ViewModel.LoadFileViewModel.LocalStorageFolder.Path, Mode=OneWay}"
+                    x:Uid="UseDatafileContentDialogFolderPath"
+                    IsReadOnly="True"
+                    Header="~UseDatafileContentDialogFolderPath.Header"
+                    Margin="0,5,0,18" />
+                <Button
+                    x:Uid="UseDataFilePageLoadDatafile"
+                    IsEnabled="{x:Bind ViewModel.LoadFileViewModel.DatafileBTNActive, Mode=OneWay}"
+                    Content="~UseDataFilePageLoadDatafile.Content"
+                    Command="{x:Bind ViewModel.LoadFileViewModel.SetAndCheckLocalDatafileCommand}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

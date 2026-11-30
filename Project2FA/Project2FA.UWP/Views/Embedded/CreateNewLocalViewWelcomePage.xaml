@@ -1,0 +1,109 @@
+﻿<Page
+    x:Class="Project2FA.UWP.Views.CreateNewLocalViewWelcomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Project2FA.UWP.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:strings="using:Project2FA.Strings"
+    xmlns:extensions="using:Project2FA.Extensions"
+    xmlns:ctwc="using:CommunityToolkit.WinUI.Controls"
+    xmlns:lottie="using:CommunityToolkit.WinUI.Lottie"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:media="using:CommunityToolkit.WinUI.Media"
+    xmlns:ui="using:CommunityToolkit.WinUI"
+    mc:Ignorable="d"
+    Background="Transparent">
+
+    <Grid Name="RootGrid">
+        <ScrollViewer Margin="0,40,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12,0,12,0">
+                <TextBlock
+                    TextWrapping="Wrap" 
+                    Text="~NewDatafileContentDialogCreateInfo.Text"
+                    x:Uid="NewDatafileContentDialogCreateInfo"
+                    FontSize="16" 
+                    Margin="0,10,0,10"/>
+                <TextBox 
+                    Text="{x:Bind ViewModel.NewFileViewModel.LocalStorageFolder.Path,Mode=OneWay}" 
+                    x:Uid="NewDatafileFolderPath"
+                    IsReadOnly="True"
+                    Header="~NewDatafileFolderPath.Header"
+                    Margin="0,0,0,10"
+                    ToolTipService.ToolTip="~NewDatafileFolderPath.ToolTip"/>
+                <Button 
+                    x:Name="BTN_SetFolder"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Command="{x:Bind ViewModel.NewFileViewModel.ChangePathCommand}"
+                    x:Uid="NewDatafileSetFolderPath"
+                    Content="~NewDatafileSetFolderPath.Content"/>
+
+                <Border 
+                    Margin="0,12" 
+                    Background="{ThemeResource AppBarSeparatorForegroundThemeBrush}" 
+                    Height="1" />
+                
+                <TextBox 
+                    x:Name="TB_LocalFolder" 
+                    extensions:TextBoxExtensions.ValidationMode="Dynamic"
+                    extensions:TextBoxExtensions.Regex="^[\w\-. ]+$"
+                    x:Uid="NewDatafileContentDialogLocalFolder" 
+                    Text="{x:Bind ViewModel.NewFileViewModel.DateFileName,Mode=TwoWay}" 
+                    Header="~NewDatafileContentDialogLocalFolder.Header"
+                    Margin="0,10,0,10">
+                </TextBox>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition  Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <PasswordBox 
+                        x:Name="PB_LocalPassword"
+                        x:Uid="Password"
+                        Header="~Password.Header" 
+                        InputScope="Password"
+                        Password="{x:Bind ViewModel.NewFileViewModel.Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    </PasswordBox>
+                    <HyperlinkButton
+                        Grid.Column="1"
+                        Height="36"
+                        Width="48"
+                        Padding="4,4,4,4"
+                        Click="HLBTN_PasswordInfo"
+                        ToolTipService.ToolTip="{x:Bind strings:Resources.ToolTipShowHelp}"
+                        
+                        VerticalAlignment="Bottom">
+                        <FontIcon
+                            FontSize="20"
+                            Foreground="Red"
+                            Glyph="&#xE946;"/>
+                    </HyperlinkButton>
+
+                    <!--Click="HLBTN_PasswordInfo"-->
+                </Grid>
+                <PasswordBox 
+                    x:Name="PB_LocalPasswordRepeat" 
+                    x:Uid="PasswordRepeat"
+                    Header="~PasswordRepeat.Header" 
+                    InputScope="Password" 
+                    Password="{x:Bind ViewModel.NewFileViewModel.PasswordRepeat,Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                    Margin="0,5,0,12">
+                </PasswordBox>
+
+                
+
+                <Border 
+                    Margin="0,12" 
+                    Background="{ThemeResource AppBarSeparatorForegroundThemeBrush}" 
+                    Height="1" />
+                <Button 
+                    Style="{StaticResource AccentButtonStyle}"
+                    Command="{x:Bind ViewModel.NewFileViewModel.SetAndCreateLocalDatafileCommand}"
+                    IsEnabled="{x:Bind ViewModel.NewFileViewModel.DatafileBTNActive, Mode=OneWay}"
+                    x:Uid="NewDatafilePageCreateFileBTN"
+                    Content="~NewDatafilePageCreateFileBTN.Content" 
+                    HorizontalAlignment="Center"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

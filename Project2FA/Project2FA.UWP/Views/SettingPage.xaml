@@ -17,7 +17,6 @@
     xmlns:lottie="using:CommunityToolkit.WinUI.Lottie"
     xmlns:collections="using:CommunityToolkit.Mvvm.Collections"
     xmlns:ui="using:CommunityToolkit.WinUI"
-    xmlns:wuxdata="using:Windows.UI.Xaml.Data"
     x:Name="Page"
     mc:Ignorable="d">
 
@@ -103,15 +102,31 @@
             </Grid>
         </DataTemplate>
 
-        <!--  SemanticZoom grouped sourc  -->
-        <CollectionViewSource
-            x:Name="DependencyCollectionViewSource"
-            IsSourceGrouped="True"
-            ItemsPath="Items"
-            Source="{x:Bind ViewModel.AboutPartViewModel.Groups, Mode=OneWay}" />
+        <DataTemplate x:Key="DependencyGroupTemplate" x:DataType="models:DependencyGroupModel">
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock
+                    Foreground="{ThemeResource ApplicationForegroundThemeBrush}"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="{x:Bind GroupName}" />
+                <GridView
+                    ItemsSource="{x:Bind Items}"
+                    ItemTemplate="{StaticResource DependenciesListViewTemplate}"
+                    IsItemClickEnabled="True"
+                    SelectionMode="None"
+                    ScrollViewer.VerticalScrollMode="Disabled">
+                    <GridView.ItemContainerStyle>
+                        <Style TargetType="GridViewItem">
+                            <Setter Property="Margin" Value="0,0,8,32" />
+                            <Setter Property="animations:Implicit.Animations" Value="{StaticResource ImplicitOffset}" />
+                        </Style>
+                    </GridView.ItemContainerStyle>
+                </GridView>
+            </StackPanel>
+        </DataTemplate>
+
     </Page.Resources>
 
-    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Margin="3,0,0,0">
+    <Grid Margin="3,0,0,0">
         <Pivot x:Name="Main_Pivot" SelectedIndex="{x:Bind ViewModel.SelectedItem,Mode=TwoWay}" >
             <PivotItem
                 x:Uid="SettingsPivotItemOption" 
@@ -144,7 +159,7 @@
                                 Margin="0,0,0,12">
                                 <unoVersalControls:SettingsGroup
                                     Margin="12,0,12,12"
-                                    Header="~SettingsOptionsDesignTitle.Header"
+                                    Header="~SettingsOptionsDesignTitle"
                                     x:Uid="SettingsOptionsDesignTitle">
                                     <ctwc:SettingsCard 
                                 x:Uid="SettingsBackButtonCard"
@@ -228,6 +243,27 @@
                                                         IsOn="{x:Bind ViewModel.SettingsPartViewModel.PrideMonthDesign, Mode=TwoWay}"/>
                                                 </ctwc:SettingsCard.Content>
                                             </ctwc:SettingsCard>
+                                            <ctwc:SettingsCard
+                                                x:Uid="SettingsAppFontRainDesign"
+                                                Header="~SettingsAppFontRainDesign.Header">
+                                                <ctwc:SettingsCard.HeaderIcon>
+                                                    <FontIcon 
+                                                        FontSize="16"
+                                                        FontFamily="Segoe UI Emoji" 
+                                                        Glyph="&#x2614;"/>
+                                                </ctwc:SettingsCard.HeaderIcon>
+                                                <ctwc:SettingsCard.Description>
+                                                    <TextBlock 
+                                                        x:Uid="SettingsAppFontRainDesignDesc"
+                                                        Text="~SettingsAppFontRainDesignDesc.Text" 
+                                                        VerticalAlignment="Stretch" 
+                                                        HorizontalAlignment="Stretch"/>
+                                                </ctwc:SettingsCard.Description>
+                                                <ctwc:SettingsCard.Content>
+                                                    <ToggleSwitch
+                                                        IsOn="{x:Bind ViewModel.SettingsPartViewModel.FontRainDesign, Mode=TwoWay}"/>
+                                                </ctwc:SettingsCard.Content>
+                                            </ctwc:SettingsCard>
                                             <ctwc:SettingsCard 
                                                 x:Uid="SettingsAppCornorRadius"
                                                 HeaderIcon="{ui:FontIcon Glyph=&#xE2AE;}"
@@ -299,7 +335,7 @@
                                 Margin="0,0,0,12">
                                 <unoVersalControls:SettingsGroup
                                     Margin="12,0, 12, 12"
-                                    Header="~SettingsOptionsFunctionsTitle.Header"
+                                    Header="~SettingsOptionsFunctionsTitle"
                                     x:Uid="SettingsOptionsFunctionsTitle">
                                     <ctwc:SettingsExpander
                                         HeaderIcon="{ui:FontIcon Glyph=&#xF0FB;}"
@@ -615,18 +651,18 @@
                                 </Grid>
                             </ScrollViewer>
 
-                            <Grid 
+                            <Grid
                             x:Name="Grid_Dependencies"
                         Background="{ThemeResource CardBackgroundBrush}" 
                         CornerRadius="{ThemeResource OverlayCornerRadius}">
                                 <SemanticZoom CanChangeViews="False">
                                     <SemanticZoom.ZoomedInView>
-                                        <GridView
-                                            ItemTemplate="{StaticResource DependenciesListViewTemplate}"
-                                            ItemsSource="{x:Bind DependencyCollectionViewSource.View,Mode=OneWay}"
+                                        <ListView
+                                            ItemTemplate="{StaticResource DependencyGroupTemplate}"
+                                            ItemsSource="{x:Bind ViewModel.DependencyGroups,Mode=OneWay}"
                                             IsItemClickEnabled="True"
                                             SelectionMode="None">
-                                            <GridView.Header>
+                                            <ListView.Header>
                                                 <Grid Margin="0,0,0,15">
                                                     <interactivity:Interaction.Behaviors>
                                                         <behaviors:StickyHeaderBehavior />
@@ -637,48 +673,19 @@
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center" />
                                                 </Grid>
-                                            </GridView.Header>
+                                            </ListView.Header>
 
 
-                                            <GridView.GroupStyle>
-                                                <GroupStyle>
-                                                    <GroupStyle.HeaderTemplate>
-                                                        <DataTemplate x:DataType="models:DependencyGroupModel">
-                                                            <TextBlock
-                                                            Foreground="{ThemeResource ApplicationForegroundThemeBrush}"
-                                                            Style="{StaticResource SubtitleTextBlockStyle}"
-                                                            Text="{x:Bind GroupName}" />
-                                                        </DataTemplate>
-                                                    </GroupStyle.HeaderTemplate>
-                                                    <!--<GroupStyle.Panel>
-                                                        <ItemsPanelTemplate>
-                                                            <ctwc:WrapPanel/>
-                                                        </ItemsPanelTemplate>
-                                                    </GroupStyle.Panel>-->
-                                                </GroupStyle>
-                                            </GridView.GroupStyle>
-                                            <GridView.ItemContainerStyle>
-                                                <Style TargetType="GridViewItem">
+                                            <ListView.ItemContainerStyle>
+                                                <Style TargetType="ListViewItem">
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                                     <Setter Property="Margin" Value="0,0,8,32" />
-
-                                                    <Setter Property="animations:Implicit.Animations" 
-                                                        Value="{StaticResource ImplicitOffset}"/>
+                                                    <Setter Property="animations:Implicit.Animations" Value="{StaticResource ImplicitOffset}" />
                                                 </Style>
-                                            </GridView.ItemContainerStyle>
-                                        </GridView>
+                                            </ListView.ItemContainerStyle>
+                                        </ListView>
                                     </SemanticZoom.ZoomedInView>
-                                    <!--<SemanticZoom.ZoomedOutView>
-                                        <ListView
-                                            ItemTemplate="{StaticResource ZoomedOutTemplate}"
-                                            ItemsSource="{x:Bind DependencyCollectionViewSource.View.CollectionGroups}"
-                                            SelectionMode="None" />
-                                    </SemanticZoom.ZoomedOutView>-->
                                 </SemanticZoom>
-                                <!--<GridView
-                                    ItemTemplate="{StaticResource DependenciesListViewTemplate}"
-                                    ItemsSource="{x:Bind DependencyCollectionViewSource.View,Mode=OneWay}"
-                                    IsTabStop="False"
-                                    IsItemClickEnabled="True"/>-->
                             </Grid>
                         </RelativePanel>
                         <muxc:InfoBar 

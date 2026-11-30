@@ -1,14 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Messaging;
-using Project2FA.Core.Messenger;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using System.Windows.Input;
 using UNOversal.Navigation;
-using System.Threading.Tasks;
-using Microsoft.UI.Xaml;
 using Project2FA.Services;
 using Project2FA.Services.Enums;
 
@@ -16,12 +9,8 @@ using Project2FA.Services.Enums;
 using WinRT;
 #endif
 
-
-
 #if WINDOWS_UWP
-using Project2FA.UWP;
 using Windows.UI.Xaml;
-using Windows.UI.Xaml.Controls;
 #else
 using Uno.Toolkit.UI;
 using Project2FA.UnoApp;

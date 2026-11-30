@@ -1,12 +1,12 @@
 ﻿<Project Sdk="Uno.Sdk">
   <!-- Disable BindableTypeLinkerGenerator for mobile platforms early in the build -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android' or '$(TargetFramework)' == 'net10.0-ios' or '$(TargetFramework)' == 'net10.0-maccatalyst'">
+  <!--<PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android' or '$(TargetFramework)' == 'net11.0-ios'">
 	<UnoUIDisableBindableTypeLinkGenerator>true</UnoUIDisableBindableTypeLinkGenerator>
 	<BindableTypeLinkerGeneratorSkip>true</BindableTypeLinkerGeneratorSkip>
-  </PropertyGroup>
+  </PropertyGroup>-->
 
   <PropertyGroup>
-	<TargetFrameworks>net10.0-android;net10.0-ios;net10.0-desktop</TargetFrameworks>
+	<TargetFrameworks>net11.0-android;net11.0-ios;net11.0-desktop</TargetFrameworks>
 
 	<OutputType>Exe</OutputType>
 	<UnoSingleProject>true</UnoSingleProject>
@@ -32,33 +32,31 @@
 		Dsp;
 		Toolkit;
 		Cupertino;
-		Lottie;
 		Svg;
 		Skia;
 	</UnoFeatures>
 	<PackageCertificateThumbprint>D17FB9F254A915E499415F614115D6D86A448B38</PackageCertificateThumbprint>
 	<AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
-	<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">29.0</SupportedOSPlatformVersion>
+	<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
 	<!-- Platforms should only apply to desktop builds, not mobile/cross-platform -->
 	<Platforms Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">AnyCPU;ARM64;x64</Platforms>
   </PropertyGroup>
 
 	<PropertyGroup>
 		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' ">true</PublishAot>
-		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst' ">true</PublishAot>
 		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' ">true</PublishAot>
 		<!-- repeat for any other platforms that Native AOT should be enabled on… -->
 	</PropertyGroup>
 
-	<!-- Android RuntimeIdentifier Configuration for AOT -->
+	<!-- Android RuntimeIdentifier Configuration for AOT --><!--
 	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
 		<RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-		<!-- Disable HotDesign for Android to avoid NativeAOT compatibility issues with Anthropic.SDK.dll -->
+		--><!-- Disable HotDesign for Android to avoid NativeAOT compatibility issues with Anthropic.SDK.dll --><!--
 		<UnoDisableHotDesign>true</UnoDisableHotDesign>
-	</PropertyGroup>
+	</PropertyGroup>-->
 
   <!-- Android RuntimeIdentifier Configuration for AOT -->
-  <!--<PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+  <!--<PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
 	--><!-- Enable Full AOT Compilation for Release builds --><!--
 	<RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
 	--><!-- Use interpreter for Debug builds for faster development --><!--
@@ -73,19 +71,47 @@
 	 <EnableLLVM>true</EnableLLVM> 
   </PropertyGroup>-->
 
-  <!-- Trimming Protection: Preserve assemblies that use Reflection -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+  <!-- Trimming Protection: Preserve assemblies and types that use Reflection -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
 	<!-- Protect DryIoc from being trimmed (IoC container uses Reflection) -->
-	<TrimmerRootAssembly Include="DryIoc">
+	<!--<TrimmerRootAssembly Include="DryIoc">
+	  <RootMode>All</RootMode>
+	</TrimmerRootAssembly>-->
+
+	<!-- Protect BiometryService from being trimmed (uses reflection for platform biometric APIs) -->
+	<TrimmerRootAssembly Include="BiometryService">
 	  <RootMode>All</RootMode>
 	</TrimmerRootAssembly>
+	<TrimmerRootAssembly Include="BiometryService.Abstractions">
+	  <RootMode>All</RootMode>
+	</TrimmerRootAssembly>
+
+	<!-- protobuf-net is transitively preserved by its users; no explicit root entry needed -->
+  </ItemGroup>
+
+  <!-- iOS/macOS Trimming Protection -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-ios'">
+	<!--<TrimmerRootAssembly Include="DryIoc">
+	  <RootMode>All</RootMode>
+	</TrimmerRootAssembly>-->
+	<TrimmerRootAssembly Include="BiometryService">
+	  <RootMode>All</RootMode>
+	</TrimmerRootAssembly>
+	<TrimmerRootAssembly Include="BiometryService.Abstractions">
+	  <RootMode>All</RootMode>
+	</TrimmerRootAssembly>
+
+	<!-- protobuf-net is transitively preserved by its users; no explicit root entry needed -->
   </ItemGroup>
 
 
-  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Services\UNOversalTemplate.Services.projitems" Label="Shared" />
-  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.IoC.DryIoC\UNOversalTemplate.IoC.DryIoC.projitems" Label="Shared" />
-  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Core\UNOversalTemplate.Core.projitems" Label="Shared" />
+  <!-- Shared projects (projitems) compile into the consuming project, not separate assemblies.
+	   For trimming preservation of their types used via reflection, use DynamicallyAccessedMembers
+	   attributes or TrimmerRootAssembly pointing to the main output assembly instead. -->
   <Import Project="..\..\Project2FA.Shared\Project2FA.Shared.projitems" Label="Shared" />
+  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Services\UNOversalTemplate.Services.projitems" Label="Shared" />
+  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.IoC.MS\UNOversalTemplate.IoC.MS.projitems" Label="Shared" />
+  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Core\UNOversalTemplate.Core.projitems" Label="Shared" />
   <ItemGroup>
     <ProjectReference Include="..\..\BiometryService\src\BiometryService\BiometryService.csproj" />
     <ProjectReference Include="..\..\Otp.NET\src\Otp.NET\Otp.NET.csproj" />
@@ -99,30 +125,29 @@
 		<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
 		<PackageReference Include="CommunityToolkit.Labs.WinUI.TokenView" Version="0.1.250828-build.2223" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Collections" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Helpers" Version="8.2.251219" />
-		<PackageReference Include="CommunityToolkit.WinUI.Triggers" Version="8.2.251219" />
-		<PackageReference Include="DryIoc.dll" Version="5.4.3" />
+		<PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Collections" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Triggers" Version="8.3.261126-build.1913" />
+		<!--<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />-->
 		<!--<PackageReference Include="System.Private.Uri" Version="4.3.2" />
 		<PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />-->
-		<PackageReference Include="protobuf-net" Version="3.2.56" />
+		<PackageReference Include="protobuf-net" Version="3.4.40" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
-		<PackageReference Include="Xamarin.AndroidX.Activity" Version="1.12.4.1" />
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+		<!--<PackageReference Include="Xamarin.AndroidX.Activity" Version="1.12.4.1" />
 		<PackageReference Include="Xamarin.AndroidX.AppCompat" Version="1.7.1.3" />
-		<!-- Explicitly pin to 2.10.0.2 to avoid NU1608 version conflicts -->
+		--><!-- Explicitly pin to 2.10.0.2 to avoid NU1608 version conflicts --><!--
 		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.10.0.2" />
 		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core" Version="2.10.0.2" />
-		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="2.10.0.2" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="2.10.0.2" />-->
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows10.0.26100' or '$(TargetFramework)' == 'net10.0-windows10.0.26100'">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.26100' or '$(TargetFramework)' == 'net11.0-windows10.0.26100'">
 		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.5" />
 	</ItemGroup>
 
@@ -131,14 +156,14 @@
 		<UnoSplashScreen Include="..\..\Project2FA.Shared\Assets\Splashcreen\splash_screen.svg" ForegroundScale="0.6" BaseSize="128,128" Color="#FF009BC1" />
 	</ItemGroup>
 
-	<PropertyGroup Condition="'$(Configuration)'=='Release' and '$(System_PullRequest_IsFork)'!='True' and '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' ">
+	<!--<PropertyGroup Condition="'$(Configuration)'=='Release' and '$(System_PullRequest_IsFork)'!='True' and '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' ">
 		<CodesignKey>iPhone Distribution</CodesignKey>
 		<RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
 	</PropertyGroup>
 
 	<ItemGroup Condition=" '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' ">
 		<TrimmerRootDescriptor Include="Platforms/iOS/LinkerConfig.xml" />
-	</ItemGroup>
+	</ItemGroup>-->
 
 	<!-- Use CoreCLR on Android -->
 	<!--<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
@@ -180,11 +205,60 @@
 	  </Page>
 	</ItemGroup>
 
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\CreateNewLocalViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\CreateNewWebDAVViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\InitialViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\LoadWebDAVViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\SelectLoadViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\SelectNewViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Page Update="Views\Embedded\LoadLocalViewWelcomePage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	</ItemGroup>
+
 	<!-- Override to disable BindableTypeLinkerGenerator for mobile platforms -->
-	<Target Name="DisableBindableTypeLinkerGeneratorForMobile" BeforeTargets="Build" Condition="'$(TargetFramework)' == 'net10.0-android' or '$(TargetFramework)' == 'net10.0-ios' or '$(TargetFramework)' == 'net10.0-maccatalyst'">
+	<!--<Target Name="DisableBindableTypeLinkerGeneratorForMobile" BeforeTargets="Build" Condition="'$(TargetFramework)' == 'net11.0-android' or '$(TargetFramework)' == 'net11.0-ios' or '$(TargetFramework)' == 'net11.0-maccatalyst'">
 	  <PropertyGroup>
 		<BindableTypeLinkerGeneratorSkip>true</BindableTypeLinkerGeneratorSkip>
 		<UnoUIDisableBindableTypeLinkGenerator>true</UnoUIDisableBindableTypeLinkGenerator>
 	  </PropertyGroup>
-	</Target>
+	</Target>-->
 </Project>

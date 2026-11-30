@@ -298,7 +298,7 @@ Tärkeää: Sinun on kirjoitettava salasana joka kerta, kun käynnistät sovellu
   <data name="NewDatafileContentDialogMain.Title" xml:space="preserve">
     <value>Luo datatiedosto</value>
   </data>
-  <data name="NewDatafileContentDialogPath.Header" xml:space="preserve">
+  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
     <value>Polku</value>
   </data>
   <data name="NewDatafileContentDialogPivotItemKind.Header" xml:space="preserve">
@@ -1032,7 +1032,7 @@ Synkronoi aika asetuksissa.</value>
   <data name="ShellPageWarnInfo" xml:space="preserve">
     <value>Näytön tallennussuojaus ei ole aktiivinen</value>
   </data>
-  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
+  <data name="NewDatafileWebDAVFolderPath.Header" xml:space="preserve">
     <value>WebDAV-kansion polku</value>
   </data>
   <data name="AccountCodePageTitle" xml:space="preserve">
@@ -1472,5 +1472,74 @@ Sovellus tukee MDM-konfiguraatiota sovelluksen keskitettyä hallintaa varten yri
   </data>
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Aloittaminen</value>
+  </data>
+  <data name="WelcomePageBreadcrumbStart" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbNew" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLoad" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbWebDAV" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLocal" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbNewLocal" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbNewWebDAV" xml:space="preserve">
+    <value />
+  </data>
+  <data name="NewDatafileSetFolderPath.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLoadLocal" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WelcomePageBreadcrumbLoadWebDAV" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
+    <value>Caps Lock on käytössä.</value>
   </data>
 </root>

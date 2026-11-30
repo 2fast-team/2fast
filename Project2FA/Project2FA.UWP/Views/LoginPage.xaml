@@ -9,8 +9,10 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:media="using:CommunityToolkit.WinUI.Media"
     xmlns:strings="using:Project2FA.Strings"
+    xmlns:shader="using:DevWinUI"
     mc:Ignorable="d"
-    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    muxc:BackdropMaterial.ApplyToRootOrPageBackground="True"
+    Background="Transparent">
     
     <Page.Resources>
         <ResourceDictionary>
@@ -58,6 +60,16 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
+
+        <Grid 
+            x:Name="PageDynamicBackground" 
+            Grid.RowSpan="4" 
+            Grid.ColumnSpan="3"
+            Visibility="Collapsed">
+            <shader:ShaderBackground >
+                <shader:FontRainRenderer IsEnabled="True"/>
+            </shader:ShaderBackground>
+        </Grid>
 
         <Border 
             x:Name="PageImageBackgroundBorder"
@@ -134,6 +146,7 @@
                         MaxHeight="150" 
                         Margin="0,30,0,10"/>
                 <PasswordBox 
+                        x:Name="PB_MainPasswordBox"
                         x:Uid="LoginPagePassword"
                         MaxWidth="360"
                         Header="~LoginPagePassword.Header"
@@ -141,7 +154,26 @@
                         Password="{x:Bind ViewModel.Password,Mode=TwoWay}"
                         Margin="0,5,0,10"
                         KeyDown="LoginKeydownCheckEnterSubmit"
+                        KeyUp="LoginPasswordBox_KeyUp"
+                        GotFocus="LoginPasswordBox_GotFocus"
+                        LostFocus="LoginPasswordBox_LostFocus"
                         InputScope="Password" />
+                <StackPanel 
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    x:Name="SP_CapsLockWarning">
+                    <FontIcon FontSize="24" FontFamily="Segoe Fluent Icons" Glyph="&#xF167;" />
+                    <TextBlock
+                        x:Name="TB_CapsLockWarning"
+                        x:Uid="LoginPageCapsLockWarning"
+                        VerticalAlignment="Center"
+                        Margin="4,6,0,8"
+                        FontSize="14"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        TextWrapping="Wrap"
+                        Text="~LoginPageCapsLockWarning.Text" />
+                </StackPanel>
+                
                 <StackPanel 
                         x:Name="SP_LoginBTNs"
                         Orientation="Horizontal" 

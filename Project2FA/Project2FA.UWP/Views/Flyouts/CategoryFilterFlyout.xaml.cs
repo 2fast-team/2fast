@@ -5,6 +5,9 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Media;
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+using WinRT;
+#endif
 
 namespace Project2FA.UWP.Views
 {
@@ -56,7 +59,11 @@ namespace Project2FA.UWP.Views
         {
             FindAndCloseFlyout(sender);
         }
-
+#if WINDOWS_UWP && NET9_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(DependencyObject))]
+        [DynamicWindowsRuntimeCast(typeof(FlyoutPresenter))]
+        [DynamicWindowsRuntimeCast(typeof(Popup))]
+#endif
         private void FindAndCloseFlyout(object sender)
         {
             var parent = MainPage ?? sender as DependencyObject;

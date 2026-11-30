@@ -6,12 +6,13 @@ using Project2FA.Core;
 using Project2FA.Core.Services.NTP;
 using Project2FA.Helpers;
 using Project2FA.Services;
+using Project2FA.Services.Importer;
 using Project2FA.Services.Marketplace;
-using Project2FA.UWP.Services.Compression;
 using Project2FA.Services.Parser;
 using Project2FA.Services.Web;
 using Project2FA.Utils;
 using Project2FA.UWP.Services;
+using Project2FA.UWP.Services.Compression;
 using Project2FA.UWP.Views;
 using Project2FA.ViewModels;
 using System;
@@ -19,8 +20,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using UNOversal;
-using UNOversal.DryIoc;
+using UNOversal.Helpers;
 using UNOversal.Ioc;
+using UNOversal.Navigation;
 using UNOversal.Services.Dialogs;
 using UNOversal.Services.File;
 using UNOversal.Services.Gesture;
@@ -35,8 +37,7 @@ using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
 using Windows.UI.Xaml;
-using Project2FA.Services.Importer;
-using UNOversal.Helpers;
+using Windows.UI.Xaml.Media.Animation;
 
 namespace Project2FA.UWP
 {
@@ -84,12 +85,16 @@ namespace Project2FA.UWP
 
         protected override UIElement CreateShell()
         {
-            ShellPageInstance = Container.Resolve<ShellPage>();
+            ShellPageInstance = new ShellPage();
             return ShellPageInstance;
         }
 
         public override void RegisterTypes(IContainerRegistry container)
         {
+            //container.RegisterSingleton<INavigationService>(() =>
+            //{
+            //    return NavigationFactory.Create(ShellPageInstance.MainFrame).AttachGestures(Window.Current, Gesture.Back, Gesture.Forward);
+            //});
             // custom services
             container.RegisterSingleton<ICompressionService, CompressionService>();
             container.RegisterSingleton<IDialogService, DialogService>();
@@ -115,13 +120,23 @@ namespace Project2FA.UWP
             // pages and view-models
             container.RegisterSingleton<ShellPage, ShellPage>();
             container.RegisterSingleton<LoginPage, LoginPage>();
-            container.RegisterForNavigation<AccountCodePage, AccountCodePageViewModel>();
-            container.RegisterForNavigation<WelcomePage, WelcomePageViewModel>();
-            container.RegisterForNavigation<SettingPage, SettingPageViewModel>();
-            container.RegisterForNavigation<BlankPage, BlankPageViewModel>();
+            container.RegisterForNavigationAotSafe<AccountCodePage, AccountCodePageViewModel>();
+            container.RegisterForNavigationAotSafe<WelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<SettingPage, SettingPageViewModel>();
+            container.RegisterForNavigationAotSafe<BlankPage, BlankPageViewModel>();
             container.RegisterForNavigation<UseDataFilePage, UseDataFilePageViewModel>();
-            container.RegisterForNavigation<NewDataFilePage, NewDataFilePageViewModel>();
-            container.RegisterForNavigation<TutorialPage, TutorialPageViewModel>();
+            container.RegisterForNavigationAotSafe<NewDataFilePage, NewDataFilePageViewModel>();
+            container.RegisterForNavigationAotSafe<TutorialPage, TutorialPageViewModel>();
+
+            // embedded pages and view-models
+            container.RegisterForNavigationAotSafe<InitialViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<SelectNewViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<CreateNewLocalViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<CreateNewWebDAVViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<LoadLocalViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<LoadWebDAVViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<SelectLoadViewWelcomePage, WelcomePageViewModel>();
+
             //contentdialogs and view-models
             container.RegisterDialog<AddAccountContentDialog, AddAccountContentDialogViewModel>();
             container.RegisterDialog<ImportBackupContentDialog, ImportBackupContentDialogViewModel>();
@@ -234,8 +249,8 @@ namespace Project2FA.UWP
                     }
                     else
                     {
-                        await ShellPageInstance.ViewModel.NavigationService.NavigateAsync("/" + nameof(TutorialPage));
                         Window.Current.Content = ShellPageInstance;
+                        await ShellPageInstance.ViewModel.NavigationService.NavigateAsync("/" + nameof(TutorialPage), new NavigationParameters(), new DrillInNavigationTransitionInfo());
                     }
                 }
             }

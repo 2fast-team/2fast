@@ -9,7 +9,7 @@ namespace Project2FA.UWP.Controls.TextToolbarButtons
     /// <summary>
     /// ObservableCollection of <see cref="IToolbarItem"/>
     /// </summary>
-    public class ButtonMap : ObservableCollection<IToolbarItem>
+    public partial class ButtonMap : ObservableCollection<IToolbarItem>
     {
     }
 }

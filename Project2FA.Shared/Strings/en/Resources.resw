@@ -296,7 +296,7 @@ Important: You have to type in the password everytime you start the app!</value>
   <data name="NewDatafileContentDialogMain.Title" xml:space="preserve">
     <value>Create data file</value>
   </data>
-  <data name="NewDatafileContentDialogPath.Header" xml:space="preserve">
+  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
     <value>Path</value>
   </data>
   <data name="NewDatafileContentDialogPivotItemKind.Header" xml:space="preserve">
@@ -1028,7 +1028,7 @@ Please synchronize the time in the settings.</value>
   <data name="ShellPageWarnInfo" xml:space="preserve">
     <value>Screen recording protection not active</value>
   </data>
-  <data name="NewDatafileFolderPath.Header" xml:space="preserve">
+  <data name="NewDatafileWebDAVFolderPath.Header" xml:space="preserve">
     <value>WebDAV folder path</value>
   </data>
   <data name="AccountCodePageTitle" xml:space="preserve">
@@ -1469,6 +1469,60 @@ The application supports an MDM configuration for centralised management of the 
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Getting started</value>
   </data>
+  <data name="WelcomePageBreadcrumbStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="WelcomePageBreadcrumbNew" xml:space="preserve">
+    <value>New data file</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLoad" xml:space="preserve">
+    <value>Load data file</value>
+  </data>
+  <data name="WelcomePageBreadcrumbWebDAV" xml:space="preserve">
+    <value>Set up WebDAV</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLocal" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Create a new data file</value>
+  </data>
+  <data name="InitialViewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>First start</value>
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Description" xml:space="preserve">
+    <value>Load an existing data file</value>
+  </data>
+  <data name="InitialViewWelcomePageLoadDatafile.Header" xml:space="preserve">
+    <value>Recovery</value>
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Folder selection and file creation</value>
+  </data>
+  <data name="SelectNewWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>Locale file</value>
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value>Service login and file creation</value>
+  </data>
+  <data name="SelectNewWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value>WebDAV file</value>
+  </data>
+  <data name="WelcomePageBreadcrumbNewLocal" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="WelcomePageBreadcrumbNewWebDAV" xml:space="preserve">
+    <value>WebDAV</value>
+  </data>
+  <data name="NewDatafileSetFolderPath.Content" xml:space="preserve">
+    <value>Choose folder</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLoadLocal" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="WelcomePageBreadcrumbLoadWebDAV" xml:space="preserve">
+    <value>WebDAV</value>
+  </data>
   <data name="WebDAVAuthServerAddressEmpty" xml:space="preserve">
     <value>Please enter the server address first.</value>
   </data>
@@ -1483,6 +1537,9 @@ The application supports an MDM configuration for centralised management of the 
   </data>
   <data name="WebDAVAuthFlowV2Timeout" xml:space="preserve">
     <value>Login timed out. Please try again.</value>
+  </data>
+  <data name="WebDAVAuthFlowV2BrowserLaunchFailed" xml:space="preserve">
+    <value>Could not open the sign-in page in a browser. Use the link below to try again.</value>
   </data>
   <data name="WebDAVAuthLoginFlowV2Title" xml:space="preserve">
     <value>Sign in with Nextcloud</value>
@@ -1506,7 +1563,7 @@ The application supports an MDM configuration for centralised management of the 
     <value>Use embedded login (legacy)</value>
   </data>
   <data name="WebDAVAuthTitle" xml:space="preserve">
-    <value>Nextcloud login</value>
+    <value>Login</value>
   </data>
   <data name="WebDAVAuthContentDialogMain.Title" xml:space="preserve">
     <value>Nextcloud login</value>
@@ -1534,5 +1591,20 @@ The application supports an MDM configuration for centralised management of the 
   </data>
   <data name="WebDAVAuthSuccessText.Text" xml:space="preserve">
     <value>Login successful!</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Folder selection and load file</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>Locale file</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value>Service login and load file</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value>WebDAV file</value>
+  </data>
+  <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
+    <value>Caps Lock is on.</value>
   </data>
 </root>

@@ -6,6 +6,8 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using System.Threading.Tasks;
 using UNOversal.Navigation;
+using System.Diagnostics.CodeAnalysis;
+
 #if WINDOWS_UWP
 using Project2FA.UWP;
 using Project2FA.UWP.Views;
@@ -40,9 +42,10 @@ namespace Project2FA.ViewModels
         public ObservableCollection<TwoFACodeModel> Collection { get; } = new ObservableCollection<TwoFACodeModel>();
 
 
-        public TutorialPageViewModel(INavigationService navigationService)
+        public TutorialPageViewModel()
         {
-            NavigationService = navigationService;
+            App.ShellPageInstance.ShellViewInternal.IsPaneVisible = false;
+            NavigationService = App.ShellPageInstance.ViewModel.NavigationService;
             Collection.Add(new TwoFACodeModel { Issuer = "2fast@test.com", Label = "2fast", Seconds= 30, SecretByteArray = new byte[8] });
             BackButtonCommand = new RelayCommand(() => 
             {
@@ -64,7 +67,7 @@ namespace Project2FA.ViewModels
             }
             else
             {
-                await NavigationService.NavigateAsync(nameof(WelcomePage));
+                await NavigationService.NavigateAsync("/" + nameof(WelcomePage));
             }
         }
 

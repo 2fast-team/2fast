@@ -32,6 +32,7 @@ using Windows.Security.Credentials;
 using Windows.Security.Credentials.UI;
 using Windows.UI.Xaml;
 using CommunityToolkit.Labs.WinUI.MarkdownTextBlock;
+using Windows.UI.Xaml.Media.Animation;
 #else
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -369,7 +370,7 @@ namespace Project2FA.ViewModels
                 WinUIWindow.Current.Content = App.ShellPageInstance;
 #endif
 
-                await App.ShellPageInstance.ViewModel.NavigationService.NavigateAsync("/" + nameof(AccountCodePage));
+                await App.ShellPageInstance.ViewModel.NavigationService.NavigateAsync("/" + nameof(AccountCodePage), new NavigationParameters(), new DrillInNavigationTransitionInfo());
                 WinUIWindow.Current.Activate();
 
                 return true;

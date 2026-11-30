@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using UNOversal.Services.File;
+using UNOversal.Services.Logging;
 using UNOversal.Services.Secrets;
 using UNOversal.Services.Serialization;
 using Windows.Storage.Pickers;
@@ -28,6 +29,8 @@ namespace Project2FA.ViewModels
 
         private IFileService FileService { get; }
 
+        private ILoggingService LoggingService { get; }
+
         private ISerializationService SerializationService { get; }
         private ISerializationCryptoService SerializationCryptoService { get; }
 
@@ -41,13 +44,15 @@ namespace Project2FA.ViewModels
             ISecretService secretService,
             IFileService fileService,
             ISerializationService serializationService,
-            ISerializationCryptoService serializationCryptoService
-            ) :base()
+            ISerializationCryptoService serializationCryptoService,
+            ILoggingService loggingService
+            ) : base()
         {
             SecretService = secretService;
             FileService = fileService;
             SerializationService = serializationService;
             SerializationCryptoService = serializationCryptoService;
+            LoggingService = loggingService;
             ConfirmErrorCommand = new RelayCommand(() =>
             {
                 ShowError = false;

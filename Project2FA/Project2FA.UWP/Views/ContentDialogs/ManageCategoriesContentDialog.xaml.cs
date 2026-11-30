@@ -61,29 +61,15 @@ namespace Project2FA.UWP.Views
             ViewModel.DataChanged = true;
         }
 
-        private void CB_CategoryModel_Loaded(object sender, RoutedEventArgs e)
-        {
-            if ((FrameworkElement)sender is ComboBox cb)
-            {
-                if (cb.DataContext is CategoryModel model)
-                {
-                    ViewModel.SelectedComboBoxItem = ViewModel.IconSourceCollection.Where(x => x.UnicodeIndex == Convert.ToUInt32(model.UnicodeIndex)).FirstOrDefault();
-                    //cb.SelectedItem = ViewModel.IconSourceCollection.Where(x => x.UnicodeIndex == Convert.ToUInt32(model.UnicodeIndex)).FirstOrDefault();
-                }
-            }
-        }
-
         private void AppBarButton_Click(object sender, RoutedEventArgs e)
         {
             //FindAndCloseFlyout(sender);
             _openedCommandBarFlyout?.Hide();
-            if (ViewModel.SelectedComboBoxItem != null)
+            if (sender is AppBarButton abtn && abtn.DataContext is CategoryModel model && model.SelectedIconItem != null)
             {
-                if (sender is AppBarButton abtn && abtn.DataContext is CategoryModel model)
-                {
-                    model.UnicodeIndex = ViewModel.SelectedComboBoxItem.UnicodeIndex.ToString();
-                    model.UnicodeString = ViewModel.SelectedComboBoxItem.UnicodeString;
-                }
+                model.UnicodeIndex = model.SelectedIconItem.UnicodeIndex.ToString();
+                model.UnicodeString = model.SelectedIconItem.UnicodeString;
+                ViewModel.DataChanged = true;
             }
         }
 

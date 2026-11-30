@@ -116,7 +116,7 @@
     <Style x:Key="MyNavigationViewStyle" TargetType="muxc:NavigationView">
         <Setter Property="PaneToggleButtonStyle" Value="{StaticResource MyPaneToggleButtonStyle}" />
         <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="Background" Value="{ThemeResource ApplicationPageBackgroundThemeBrush}"/>
+        <!--<Setter Property="Background" Value="{ThemeResource ApplicationPageBackgroundThemeBrush}"/>-->
         <Setter Property="CompactPaneLength" Value="{ThemeResource NavigationViewCompactPaneLength}" />
         <Setter Property="Template">
             <Setter.Value>

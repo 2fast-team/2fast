@@ -9,7 +9,6 @@
     xmlns:ctwc="using:CommunityToolkit.WinUI.Controls"
     xmlns:extensions="using:Project2FA.Extensions"
     xmlns:models="using:Project2FA.Repository.Models"
-    xmlns:labs="using:CommunityToolkit.Labs.WinUI"
     xmlns:ui="using:CommunityToolkit.WinUI"
     xmlns:strings="using:Project2FA.Strings"
     mc:Ignorable="d"
@@ -229,7 +228,7 @@ Background="{ThemeResource SystemControlPageBackgroundChromeLowBrush}">
                         </Button>
                         <ctwc:SettingsExpander.ItemsHeader>
                             <Grid Background="{ThemeResource SystemControlPageBackgroundChromeLowBrush}">
-                                <labs:TokenView 
+                                <!--<labs:TokenView 
              x:Name="TV_Categories"
             
              Margin="0,15,0,8"
@@ -250,7 +249,7 @@ Background="{ThemeResource SystemControlPageBackgroundChromeLowBrush}">
                                             </StackPanel>
                                         </DataTemplate>
                                     </labs:TokenView.ItemTemplate>
-                                </labs:TokenView>
+                                </labs:TokenView>-->
                             </Grid>
                         </ctwc:SettingsExpander.ItemsHeader>
                     </ctwc:SettingsExpander>

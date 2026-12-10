@@ -1,12 +1,7 @@
 ﻿<Project Sdk="Uno.Sdk">
-  <!-- Disable BindableTypeLinkerGenerator for mobile platforms early in the build -->
-  <!--<PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android' or '$(TargetFramework)' == 'net11.0-ios'">
-	<UnoUIDisableBindableTypeLinkGenerator>true</UnoUIDisableBindableTypeLinkGenerator>
-	<BindableTypeLinkerGeneratorSkip>true</BindableTypeLinkerGeneratorSkip>
-  </PropertyGroup>-->
-
   <PropertyGroup>
 	<TargetFrameworks>net11.0-android;net11.0-ios;net11.0-desktop</TargetFrameworks>
+	<UnoDisableBindableTypeProvidersGeneration>true</UnoDisableBindableTypeProvidersGeneration>
 
 	<OutputType>Exe</OutputType>
 	<UnoSingleProject>true</UnoSingleProject>
@@ -73,11 +68,6 @@
 
   <!-- Trimming Protection: Preserve assemblies and types that use Reflection -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
-	<!-- Protect DryIoc from being trimmed (IoC container uses Reflection) -->
-	<!--<TrimmerRootAssembly Include="DryIoc">
-	  <RootMode>All</RootMode>
-	</TrimmerRootAssembly>-->
-
 	<!-- Protect BiometryService from being trimmed (uses reflection for platform biometric APIs) -->
 	<TrimmerRootAssembly Include="BiometryService">
 	  <RootMode>All</RootMode>
@@ -108,30 +98,29 @@
   <!-- Shared projects (projitems) compile into the consuming project, not separate assemblies.
 	   For trimming preservation of their types used via reflection, use DynamicallyAccessedMembers
 	   attributes or TrimmerRootAssembly pointing to the main output assembly instead. -->
-  <Import Project="..\..\Project2FA.Shared\Project2FA.Shared.projitems" Label="Shared" />
-  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Services\UNOversalTemplate.Services.projitems" Label="Shared" />
-  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.IoC.MS\UNOversalTemplate.IoC.MS.projitems" Label="Shared" />
-  <Import Project="..\..\UNOversalTemplate\UNOversalTemplate.Core\UNOversalTemplate.Core.projitems" Label="Shared" />
+  <Import Project="..\Project2FA.Shared\Project2FA.Shared.projitems" Label="Shared" />
+  <Import Project="..\..\submodules\UNOversalTemplate\UNOversalTemplate.Services\UNOversalTemplate.Services.projitems" Label="Shared" />
+  <Import Project="..\..\submodules\UNOversalTemplate\UNOversalTemplate.IoC.MS\UNOversalTemplate.IoC.MS.projitems" Label="Shared" />
+  <Import Project="..\..\submodules\UNOversalTemplate\UNOversalTemplate.Core\UNOversalTemplate.Core.projitems" Label="Shared" />
   <ItemGroup>
-    <ProjectReference Include="..\..\BiometryService\src\BiometryService\BiometryService.csproj" />
-    <ProjectReference Include="..\..\Otp.NET\src\Otp.NET\Otp.NET.csproj" />
-    <ProjectReference Include="..\..\Project2FA.Core\Project2FA.Core.csproj" />
-    <ProjectReference Include="..\..\WebDAVClientPortable\WebDAVClientPortable.csproj" />
-    <ProjectReference Include="..\..\ZXing.Net.Uno\src\CommunityToolkit.Uno.Camera\CommunityToolkit.Uno.Camera.csproj" />
-    <ProjectReference Include="..\UnoLibrary.Controls\UnoLibrary.Controls.csproj" />
+    <ProjectReference Include="..\..\submodules\BiometryService\src\BiometryService\BiometryService.csproj" />
+    <ProjectReference Include="..\..\submodules\Otp.NET\src\Otp.NET\Otp.NET.csproj" />
+    <ProjectReference Include="..\..\libs\Project2FA.Core\Project2FA.Core.csproj" />
+	<ProjectReference Include="..\..\libs\WebDAVClientPortable\WebDAVClientPortable.csproj" />
+    <ProjectReference Include="..\..\submodules\ZXing.Net.Uno\src\CommunityToolkit.Uno.Camera\CommunityToolkit.Uno.Camera.csproj" />
+    <ProjectReference Include="..\..\UnoLibrary.Controls\UnoLibrary.Controls.csproj" />
   </ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-		<PackageReference Include="CommunityToolkit.Labs.WinUI.TokenView" Version="0.1.250828-build.2223" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.3.261126-build.1913" />
-		<PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261126-build.1913" />
-		<PackageReference Include="CommunityToolkit.WinUI.Collections" Version="8.3.261126-build.1913" />
-		<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261126-build.1913" />
-		<PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261126-build.1913" />
-		<PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.261126-build.1913" />
-		<PackageReference Include="CommunityToolkit.WinUI.Triggers" Version="8.3.261126-build.1913" />
+		<PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.WinUI.Collections" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.WinUI.Triggers" Version="8.3.261208" />
 		<!--<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />-->
 		<!--<PackageReference Include="System.Private.Uri" Version="4.3.2" />
 		<PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />-->
@@ -152,8 +141,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<UnoIcon Include="..\..\Project2FA.Shared\Assets\Icons\schluessel.svg" Color="#FF009BC1" ForegroundScale="0.5" />
-		<UnoSplashScreen Include="..\..\Project2FA.Shared\Assets\Splashcreen\splash_screen.svg" ForegroundScale="0.6" BaseSize="128,128" Color="#FF009BC1" />
+		<UnoIcon Include="..\Project2FA.Shared\Assets\Icons\schluessel.svg" Color="#FF009BC1" ForegroundScale="0.5" />
+		<UnoSplashScreen Include="..\Project2FA.Shared\Assets\Splashcreen\splash_screen.svg" ForegroundScale="0.6" BaseSize="128,128" Color="#FF009BC1" />
 	</ItemGroup>
 
 	<!--<PropertyGroup Condition="'$(Configuration)'=='Release' and '$(System_PullRequest_IsFork)'!='True' and '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' ">
@@ -253,12 +242,4 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </Page>
 	</ItemGroup>
-
-	<!-- Override to disable BindableTypeLinkerGenerator for mobile platforms -->
-	<!--<Target Name="DisableBindableTypeLinkerGeneratorForMobile" BeforeTargets="Build" Condition="'$(TargetFramework)' == 'net11.0-android' or '$(TargetFramework)' == 'net11.0-ios' or '$(TargetFramework)' == 'net11.0-maccatalyst'">
-	  <PropertyGroup>
-		<BindableTypeLinkerGeneratorSkip>true</BindableTypeLinkerGeneratorSkip>
-		<UnoUIDisableBindableTypeLinkGenerator>true</UnoUIDisableBindableTypeLinkGenerator>
-	  </PropertyGroup>
-	</Target>-->
 </Project>

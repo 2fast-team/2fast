@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Project2FA.Shared.Models
 {
-    public class BreadcrumbNavigationModel : ObservableObject
+    public partial class BreadcrumbNavigationModel : ObservableObject
     {
         private string _name;
         public string Name

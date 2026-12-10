@@ -9,15 +9,73 @@
     <Platform Name="x64" />
   </Configurations>
   <Folder Name="/Libs/">
+    <Project Path="src/libs/Project2FA.Core/Project2FA.Core.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Debug" />
+      <BuildType Solution="AppStore|*" Project="Debug" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/submodules/BiometryService/src/BiometryService.Abstractions/BiometryService.Abstractions.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Debug" />
+      <BuildType Solution="AppStore|*" Project="Debug" />
+    </Project>
+    <Project Path="src/submodules/BiometryService/src/BiometryService/BiometryService.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Debug" />
+      <BuildType Solution="AppStore|*" Project="Debug" />
+      <Platform Solution="Debug|ARM64" Project="ARM64" />
+      <Platform Solution="Debug|x64" Project="x64" />
+      <Platform Solution="Release|ARM64" Project="ARM64" />
+      <Platform Solution="Release|x64" Project="x64" />
+    </Project>
+    <Project Path="src/submodules/Otp.NET/src/Otp.NET/Otp.NET.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Debug" />
+      <BuildType Solution="AppStore|*" Project="Debug" />
+      <Platform Solution="Debug|ARM64" Project="ARM64" />
+      <Platform Solution="Debug|x64" Project="x64" />
+      <Platform Solution="Release|ARM64" Project="ARM64" />
+      <Platform Solution="Release|x64" Project="x64" />
+    </Project>
+    <Project Path="src/submodules/ZXing.Net.Uno/src/CommunityToolkit.Uno.Camera/CommunityToolkit.Uno.Camera.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Release" />
+      <BuildType Solution="AppStore|*" Project="Release" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/submodules/ZXing.Net.Uno/src/ZXing.Net.Uno/ZXing.Net.Uno.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Release" />
+      <BuildType Solution="AppStore|*" Project="Release" />
+      <Platform Solution="Debug|ARM64" Project="ARM64" />
+      <Platform Solution="Debug|x64" Project="x64" />
+      <Platform Solution="Release|ARM64" Project="ARM64" />
+      <Platform Solution="Release|x64" Project="x64" />
+    </Project>
     <Project Path="src/UnoLibrary.Controls/UnoLibrary.Controls.csproj">
       <BuildType Solution="Ad-Hoc|*" Project="Release" />
       <BuildType Solution="AppStore|*" Project="Release" />
       <Platform Solution="Release|ARM64" Project="ARM64" />
     </Project>
+    <Project Path="src/libs/WebDAVClientPortable/WebDAVClientPortable.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Debug" />
+      <BuildType Solution="AppStore|*" Project="Debug" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+  </Folder>
+    <Folder Name="/Uno Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="src/platforms/Project2FA.Uno/Directory.Build.props" />
+    <File Path="src/platforms/Project2FA.Uno/Directory.Build.targets" />
+    <File Path="src/platforms/Project2FA.Uno/Directory.Packages.props" />
+    <File Path="global.json" />
   </Folder>
   <Folder Name="/Platforms/">
-    <Project Path="Project2FA.Shared/Project2FA.Shared.shproj" />
-    <Project Path="Project2FA/Project2FA.UWP/Project2FA.UWP.csproj" Id="f23d0efe-2c91-4976-9dcb-065b91fc2797">
+    <Project Path="src/platforms/Project2FA.Shared/Project2FA.Shared.shproj" />
+    <Project Path="src/platforms/Project2FA.Uno/Project2FA.Uno.csproj">
+      <BuildType Solution="Ad-Hoc|*" Project="Release" />
+      <BuildType Solution="AppStore|*" Project="Release" />
+      <Deploy />
+    </Project>
+    <Project Path="src/platforms/Project2FA.UWP/Project2FA.UWP.csproj" Id="f23d0efe-2c91-4976-9dcb-065b91fc2797">
       <BuildType Solution="Ad-Hoc|*" Project="Debug" />
       <BuildType Solution="AppStore|*" Project="Debug" />
       <Platform Solution="*|ARM64" Project="ARM64" />
@@ -28,7 +86,7 @@
       <Platform Solution="Release|Any CPU" Project="x64" />
       <Deploy />
     </Project>
-    <Project Path="Project2FA/Project2FA.UWP/Project2FA.UWPNet.csproj">
+    <Project Path="src/platforms/Project2FA.UWP/Project2FA.UWPNet.csproj">
       <BuildType Solution="Ad-Hoc|*" Project="Release" />
       <BuildType Solution="AppStore|*" Project="Release" />
       <Platform Solution="*|Any CPU" Project="x64" />
@@ -36,62 +94,11 @@
       <Platform Solution="*|x64" Project="x64" />
       <Deploy />
     </Project>
-    <Project Path="src/Project2FA.Uno/Project2FA.Uno.csproj">
-      <BuildType Solution="Ad-Hoc|*" Project="Release" />
-      <BuildType Solution="AppStore|*" Project="Release" />
-      <Deploy />
-    </Project>
   </Folder>
   <Folder Name="/UnitTests/" />
   <Folder Name="/UNOversalTemplate/">
-    <Project Path="UNOversalTemplate/UNOversalTemplate.Core/UNOversalTemplate.Core.shproj" />
-    <Project Path="UNOversalTemplate/UNOversalTemplate.IoC.MS/UNOversalTemplate.IoC.MS.shproj" Id="4657cf73-768a-4f51-a07b-c4adda781e0d" />
-    <Project Path="UNOversalTemplate/UNOversalTemplate.Services/UNOversalTemplate.Services.shproj" />
+    <Project Path="src/submodules/UNOversalTemplate/UNOversalTemplate.Core/UNOversalTemplate.Core.shproj" />
+    <Project Path="src/submodules/UNOversalTemplate/UNOversalTemplate.IoC.MS/UNOversalTemplate.IoC.MS.shproj" Id="4657cf73-768a-4f51-a07b-c4adda781e0d" />
+    <Project Path="src/submodules/UNOversalTemplate/UNOversalTemplate.Services/UNOversalTemplate.Services.shproj" />
   </Folder>
-  <Project Path="BiometryService/src/BiometryService.Abstractions/BiometryService.Abstractions.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Debug" />
-    <BuildType Solution="AppStore|*" Project="Debug" />
-  </Project>
-  <Project Path="BiometryService/src/BiometryService/BiometryService.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Debug" />
-    <BuildType Solution="AppStore|*" Project="Debug" />
-    <Platform Solution="Debug|ARM64" Project="ARM64" />
-    <Platform Solution="Debug|x64" Project="x64" />
-    <Platform Solution="Release|ARM64" Project="ARM64" />
-    <Platform Solution="Release|x64" Project="x64" />
-  </Project>
-  <Project Path="Otp.NET/src/Otp.NET/Otp.NET.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Debug" />
-    <BuildType Solution="AppStore|*" Project="Debug" />
-    <Platform Solution="Debug|ARM64" Project="ARM64" />
-    <Platform Solution="Debug|x64" Project="x64" />
-    <Platform Solution="Release|ARM64" Project="ARM64" />
-    <Platform Solution="Release|x64" Project="x64" />
-  </Project>
-  <Project Path="Project2FA.Core/Project2FA.Core.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Debug" />
-    <BuildType Solution="AppStore|*" Project="Debug" />
-    <Platform Solution="*|ARM64" Project="ARM64" />
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-  <Project Path="WebDAVClientPortable/WebDAVClientPortable.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Debug" />
-    <BuildType Solution="AppStore|*" Project="Debug" />
-    <Platform Solution="*|ARM64" Project="ARM64" />
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-  <Project Path="ZXing.Net.Uno/src/CommunityToolkit.Uno.Camera/CommunityToolkit.Uno.Camera.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Release" />
-    <BuildType Solution="AppStore|*" Project="Release" />
-    <Platform Solution="*|ARM64" Project="ARM64" />
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-  <Project Path="ZXing.Net.Uno/src/ZXing.Net.Uno/ZXing.Net.Uno.csproj">
-    <BuildType Solution="Ad-Hoc|*" Project="Release" />
-    <BuildType Solution="AppStore|*" Project="Release" />
-    <Platform Solution="Debug|ARM64" Project="ARM64" />
-    <Platform Solution="Debug|x64" Project="x64" />
-    <Platform Solution="Release|ARM64" Project="ARM64" />
-    <Platform Solution="Release|x64" Project="x64" />
-  </Project>
 </Solution>

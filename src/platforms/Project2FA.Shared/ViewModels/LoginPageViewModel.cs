@@ -38,6 +38,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media.Animation;
 using Project2FA.UnoApp;
 using Project2FA.Uno.Views;
 using WinUIWindow = Microsoft.UI.Xaml.Window;
@@ -369,8 +370,11 @@ namespace Project2FA.ViewModels
                 App.ShellPageInstance.SetTitleBarAsDraggable();
                 WinUIWindow.Current.Content = App.ShellPageInstance;
 #endif
-
+#if WINDOWS_UWP || __DESKTOP__
                 await App.ShellPageInstance.ViewModel.NavigationService.NavigateAsync("/" + nameof(AccountCodePage), new NavigationParameters(), new DrillInNavigationTransitionInfo());
+#else
+                await App.ShellPageInstance.ViewModel.NavigationService.NavigateAsync("/" + nameof(AccountCodePage), new NavigationParameters(), new EntranceNavigationTransitionInfo());
+#endif
                 WinUIWindow.Current.Activate();
 
                 return true;

@@ -38,7 +38,7 @@
 
   <ItemGroup>
     <PackageReference Include="ColorCode.Core" Version="2.0.15" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261026-build.1872" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Roman-Numerals" Version="2.1.0" />

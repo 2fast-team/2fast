@@ -366,19 +366,20 @@ graph TB
 
 ```
 C:\Xamarin\2fast\
-├── Project2FA\                  # UWP Main Project
-│   └── Project2FA.UWP\
-├── src\                         # Uno Main Project
-│   ├── Project2FA.Uno\
-│   └── UnoLibrary.Controls\
-├── Project2FA.Core\             # Shared Business Logic
-├── BiometryService\             # Git Submodule (nventive)
-├── Otp.NET\                     # Git Submodule (kspearrin)
-├── UNOversalTemplate\           # Git Submodule (jp-weber)
-├── ZXing.Net.Uno\              # Git Submodule (2fast-team)
-│   ├── src\ZXing.Net.Uno\
-│   └── src\CommunityToolkit.Uno.Camera\
-└── WebDAVClientPortable\       # WebDAV Client Library
+├── src\                         # Platform projects and libraries
+│   ├── platforms\
+│   │   ├── Project2FA.Uno\
+│   │   ├── Project2FA.UWP\
+│   │   └── Project2FA.Shared\
+│   ├── UnoLibrary.Controls\
+│   ├── libs\
+│   │   ├── Project2FA.Core\          # Shared Business Logic
+│   │   └── WebDAVClientPortable\   # WebDAV Client Library
+│   └── submodules\               # Git submodules
+│       ├── BiometryService\
+│       ├── Otp.NET\
+│       ├── UNOversalTemplate\
+│       └── ZXing.Net.Uno\
 ```
 
 ---

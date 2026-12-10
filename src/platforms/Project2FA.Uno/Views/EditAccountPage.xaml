@@ -4,11 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Project2FA.Uno.Views"
     xmlns:controls="using:Project2FA.Controls"
-    xmlns:labs="using:CommunityToolkit.Labs.WinUI"
     xmlns:ctwc="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:toolkit="using:Uno.UI.Toolkit"
     xmlns:utu="using:Uno.Toolkit.UI"
     xmlns:extensions="using:Project2FA.Extensions"
     xmlns:ui="using:CommunityToolkit.WinUI"
@@ -220,7 +218,7 @@
                         </Button>
                         <ctwc:SettingsExpander.ItemsHeader>
                             <Grid Background="{ThemeResource SystemControlPageBackgroundChromeLowBrush}">
-                                <labs:TokenView
+                                <!--<labs:TokenView
                                 x:Name="TV_Categories"
                                 Margin="0,15,0,8"
                                 Visibility="{x:Bind ViewModel.CategoriesExists,Mode=OneWay}"
@@ -241,7 +239,7 @@
                                             </StackPanel>
                                         </DataTemplate>
                                     </labs:TokenView.ItemTemplate>
-                                </labs:TokenView>
+                                </labs:TokenView>-->
                             </Grid>
                         </ctwc:SettingsExpander.ItemsHeader>
                     </ctwc:SettingsExpander>

@@ -1,7 +1,7 @@
 {
   "sdk": {
     "allowPrerelease": false,
-    "rollForward": "latestPatch"
+    "rollForward": "latestMajor"
   },
   "msbuild-sdks": {
     "MSBuild.Sdk.Extras": "3.0.44",

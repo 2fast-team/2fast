@@ -1,13 +1,13 @@
 [submodule "Otp.NET"]
-	path = Otp.NET
+	path = src/submodules/Otp.NET
 	url = https://github.com/2fast-team/Otp.NET.git
 [submodule "UNOversalTemplate"]
-	path = UNOversalTemplate
+	path = src/submodules/UNOversalTemplate
 	url = https://github.com/jp-weber/UNOversalTemplate.git
 [submodule "BiometryService"]
-	path = BiometryService
+	path = src/submodules/BiometryService
 	url = https://github.com/jp-weber/BiometryService.git
 
 [submodule "ZXing.Net.Uno"]
-	path = ZXing.Net.Uno
+	path = src/submodules/ZXing.Net.Uno
 	url = https://github.com/2fast-team/ZXing.Net.Uno.git

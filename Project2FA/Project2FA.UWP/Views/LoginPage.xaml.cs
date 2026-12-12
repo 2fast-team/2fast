@@ -3,6 +3,8 @@ using Project2FA.Services.Enums;
 using Project2FA.Utils;
 using Project2FA.ViewModels;
 using Windows.ApplicationModel.Core;
+using Windows.System;
+using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -93,6 +95,7 @@ namespace Project2FA.UWP.Views
 
         private void LoginKeydownCheckEnterSubmit(object sender, KeyRoutedEventArgs e)
         {
+            UpdateCapsLockWarning();
             ViewModel.LoginWithEnterKeyDown(e);
         }
 
@@ -116,6 +119,30 @@ namespace Project2FA.UWP.Views
         private void CoreTitleBar_IsVisibleChanged(CoreApplicationViewTitleBar sender, object args)
         {
             AppTitleBar.Visibility = sender.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void LoginPasswordBox_KeyUp(object sender, KeyRoutedEventArgs e)
+        {
+            UpdateCapsLockWarning();
+        }
+
+        private void LoginPasswordBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            UpdateCapsLockWarning();
+        }
+
+        private void LoginPasswordBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            SP_CapsLockWarning.Visibility = Visibility.Collapsed;
+        }
+
+        private void UpdateCapsLockWarning()
+        {
+            var keyState = Window.Current.CoreWindow.GetKeyState(VirtualKey.CapitalLock);
+            SP_CapsLockWarning.Visibility =
+                (keyState & CoreVirtualKeyStates.Locked) == CoreVirtualKeyStates.Locked
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
         }
     }
 }

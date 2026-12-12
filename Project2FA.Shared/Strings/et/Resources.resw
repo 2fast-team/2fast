@@ -1471,4 +1471,7 @@ Rakendus toetab MDM-konfiguratsiooni rakenduse tsentraliseeritud haldamiseks ett
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Alustamine</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kontode importimine</value>
+  </data>
 </root>

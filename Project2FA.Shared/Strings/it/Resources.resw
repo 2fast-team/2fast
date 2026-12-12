@@ -1475,4 +1475,7 @@ L'applicazione supporta una configurazione MDM per la gestione centralizzata del
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Per iniziare</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importazione dei conti</value>
+  </data>
 </root>

@@ -1467,4 +1467,7 @@ Für die zentrale Verwaltung der Anwendung im Unternehmen unterstützt die Anwen
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Erste Schritte</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Konten importieren</value>
+  </data>
 </root>

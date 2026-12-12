@@ -1473,4 +1473,7 @@
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Ξεκινώντας</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Εισαγωγή λογαριασμών</value>
+  </data>
 </root>

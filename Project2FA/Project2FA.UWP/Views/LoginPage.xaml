@@ -134,6 +134,7 @@
                         MaxHeight="150" 
                         Margin="0,30,0,10"/>
                 <PasswordBox 
+                        x:Name="PB_MainPasswordBox"
                         x:Uid="LoginPagePassword"
                         MaxWidth="360"
                         Header="~LoginPagePassword.Header"
@@ -141,28 +142,47 @@
                         Password="{x:Bind ViewModel.Password,Mode=TwoWay}"
                         Margin="0,5,0,10"
                         KeyDown="LoginKeydownCheckEnterSubmit"
+                        KeyUp="LoginPasswordBox_KeyUp"
+                        GotFocus="LoginPasswordBox_GotFocus"
+                        LostFocus="LoginPasswordBox_LostFocus"
                         InputScope="Password" />
+                <StackPanel 
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    x:Name="SP_CapsLockWarning">
+                    <FontIcon FontSize="24" FontFamily="Segoe Fluent Icons" Glyph="&#xF167;" />
+                    <TextBlock
+                        x:Name="TB_CapsLockWarning"
+                        x:Uid="LoginPageCapsLockWarning"
+                        VerticalAlignment="Center"
+                        Margin="4,6,0,8"
+                        FontSize="14"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        TextWrapping="Wrap"
+                        Text="~LoginPageCapsLockWarning.Text" />
+                </StackPanel>
+
                 <StackPanel 
                         x:Name="SP_LoginBTNs"
                         Orientation="Horizontal" 
                         HorizontalAlignment="Center">
                     <Button 
-                            x:Uid="LoginPageLoginButton"
-                            Content="~LoginPageLoginButton.Content" 
-                            Command="{x:Bind ViewModel.LoginCommand}" 
-                            Style="{StaticResource AccentButtonStyle}" 
-                            MinWidth="100"
-                            Margin="0,10,10,0" 
-                            HorizontalAlignment="Center"/>
+                        x:Uid="LoginPageLoginButton"
+                        Content="~LoginPageLoginButton.Content" 
+                        Command="{x:Bind ViewModel.LoginCommand}" 
+                        Style="{StaticResource AccentButtonStyle}" 
+                        MinWidth="100"
+                        Margin="0,10,10,0" 
+                        HorizontalAlignment="Center"/>
                     <Button 
-                            x:Uid="LoginPageLoginWindowsHelloButton" 
-                            Content="~LoginPageLoginWindowsHelloButton.Content" 
-                            Margin="0,10,0,0"
-                            Style="{StaticResource ButtonRevealStyle}"
-                            Visibility="{x:Bind ViewModel.WindowsHelloIsUsable, Mode=OneWay}"
-                            Command="{x:Bind ViewModel.WindowsHelloLoginCommand}" 
-                            MinWidth="200" 
-                            HorizontalAlignment="Center" />
+                        x:Uid="LoginPageLoginWindowsHelloButton" 
+                        Content="~LoginPageLoginWindowsHelloButton.Content" 
+                        Margin="0,10,0,0"
+                        Style="{StaticResource ButtonRevealStyle}"
+                        Visibility="{x:Bind ViewModel.WindowsHelloIsUsable, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.WindowsHelloLoginCommand}" 
+                        MinWidth="200" 
+                        HorizontalAlignment="Center" />
                 </StackPanel>
             </StackPanel>
         </Grid>

@@ -131,9 +131,7 @@ namespace Project2FA.Services
             LoggingService = App.Current.Container.Resolve<ILoggingService>();
             ACVCollection = new AdvancedCollectionView(Collection, true);
             TOTPEventStopwatch = new Stopwatch();
-            ACVCollection.SortDescriptions.Add(new SortDescription("IsFavouriteText", SortDirection.Ascending));
-            // TODO Community Toolkit 8.3
-            // ACVCollection.SortDescriptions.Add(new SortDescription(<string>("IsFavouriteText"), SortDirection.Ascending));
+            ACVCollection.SortDescriptions.Add(new SortDescription<TwoFACodeModel>(nameof(TwoFACodeModel.IsFavouriteText), SortDirection.Ascending));
             Collection.CollectionChanged += Accounts_CollectionChanged;
             CheckTime().ConfigureAwait(false);
         }
@@ -493,14 +491,11 @@ namespace Project2FA.Services
                                     // check if imported categories from older versions exist and add missing properties
                                     // bugfix for imported accounts with missing SelectedCategories initialization
                                     // TODO remove after some versions
-                                    if (SystemInformationHelper.Instance.PreviousVersionInstalled.Equals(PackageVersionHelper.ToPackageVersion("1.4.1.0")))
+                                    for (int i = 0; i < Collection.Count; i++)
                                     {
-                                        for (int i = 0; i < Collection.Count; i++)
+                                        if (Collection[i].Model.SelectedCategories == null)
                                         {
-                                            if (Collection[i].Model.SelectedCategories == null)
-                                            {
-                                                Collection[i].Model.SelectedCategories = new ObservableCollection<CategoryModel>();
-                                            }
+                                            Collection[i].Model.SelectedCategories = new ObservableCollection<CategoryModel>();
                                         }
                                     }
                                 }

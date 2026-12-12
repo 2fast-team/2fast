@@ -1469,4 +1469,7 @@ Aplikacja obsługuje konfigurację MDM do scentralizowanego zarządzania aplikac
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Wprowadzenie</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importuj konta</value>
+  </data>
 </root>

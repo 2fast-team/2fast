@@ -1473,4 +1473,7 @@ Sovellus tukee MDM-konfiguraatiota sovelluksen keskitettyä hallintaa varten yri
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Aloittaminen</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Tuo tilejä</value>
+  </data>
 </root>

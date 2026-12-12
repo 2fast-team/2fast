@@ -1471,4 +1471,7 @@ Applikationen understøtter en MDM-konfiguration til central styring af applikat
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>Kom godt i gang</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importer konti</value>
+  </data>
 </root>

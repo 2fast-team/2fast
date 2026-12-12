@@ -1470,4 +1470,7 @@
   <data name="TutorialPageTitle.Text" xml:space="preserve">
     <value>入门指南</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>导入账户</value>
+  </data>
 </root>

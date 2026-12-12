@@ -1535,4 +1535,7 @@ The application supports an MDM configuration for centralised management of the 
   <data name="WebDAVAuthSuccessText.Text" xml:space="preserve">
     <value>Login successful!</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Import accounts</value>
+  </data>
 </root>

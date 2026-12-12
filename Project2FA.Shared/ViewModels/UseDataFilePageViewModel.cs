@@ -156,11 +156,10 @@ namespace Project2FA.ViewModels
                     case AppCapabilityAccessStatus.UserPromptRequired:
                     default:
                         await ErrorDialogs.UnauthorizedAccessUseLocalFileDialog();
-                        break;
+                        return false;
                     case AppCapabilityAccessStatus.Allowed:
                         return await SetLocalFile();
                 }
-                return await UseExistDatafile();
 #else
                 return await SetLocalFile();
 #endif

@@ -1539,4 +1539,7 @@
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>大写锁定已开启。</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>导入账户</value>
+  </data>
 </root>

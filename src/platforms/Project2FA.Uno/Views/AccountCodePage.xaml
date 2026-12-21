@@ -850,7 +850,7 @@ Placement="Bottom">
             </ListView>
             
             <ListView 
-            Visibility="{x:Bind ViewModel.TwoFADataService.IsLoading, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource VisibleWhenTrueConverter}}"
             ItemContainerStyle="{StaticResource TwoFASelectionListViewItemStyle}"
             ItemTemplate="{StaticResource ShimmerTemplate}">
                 <!--<ListView.ItemContainerStyle>

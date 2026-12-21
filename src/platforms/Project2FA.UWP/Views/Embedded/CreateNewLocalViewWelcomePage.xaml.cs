@@ -21,7 +21,7 @@ namespace Project2FA.UWP.Views
 
     public sealed partial class CreateNewLocalViewWelcomePage : Page
     {
-        WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
+        public WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
         public CreateNewLocalViewWelcomePage()
         {
             this.InitializeComponent();

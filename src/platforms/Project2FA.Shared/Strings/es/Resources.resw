@@ -1690,4 +1690,7 @@ La aplicación soporta configuración MDM para la gestión centralizada en empre
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Bloq Mayús está activado.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importar cuentas</value>
+  </data>
 </root>

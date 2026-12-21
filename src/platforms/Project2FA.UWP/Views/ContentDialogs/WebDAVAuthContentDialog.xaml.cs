@@ -30,6 +30,13 @@ namespace Project2FA.UWP.Views
             }
 
             ViewModel.PropertyChanged += ViewModel_PropertyChanged;
+
+            // Nextcloud: start the external Login Flow v2 automatically.
+            if (ViewModel != null && ViewModel.AutoStartFlowV2
+                && ViewModel.StartLoginFlowV2Command.CanExecute(null))
+            {
+                ViewModel.StartLoginFlowV2Command.Execute(null);
+            }
         }
 
         private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs args)

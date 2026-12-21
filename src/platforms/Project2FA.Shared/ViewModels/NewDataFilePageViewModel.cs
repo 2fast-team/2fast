@@ -122,6 +122,10 @@ namespace Project2FA.ViewModels
             var dialog = new WebDAVAuthContentDialog();
             var param = new DialogParameters();
             param.Add("serverAddress", ServerAddress);
+            // Login Flow v2 is a Nextcloud-only feature. On Nextcloud the external
+            // flow starts automatically; ownCloud falls back to the embedded WebView (v1).
+            param.Add("autoStartFlowV2", IsNextcloudServer);
+            param.Add("IsOwnCloudServer", IsOwnCloudServer);
             await DialogService.ShowDialogAsync(dialog, param);
         }
 

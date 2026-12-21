@@ -1542,4 +1542,7 @@ A aplicação suporta uma configuração MDM para uma gestão centralizada da ap
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>A tecla Caps Lock está ativada.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importar contas</value>
+  </data>
 </root>

@@ -1538,4 +1538,7 @@ Aplikacja obsługuje konfigurację MDM do scentralizowanego zarządzania aplikac
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Klawisz Caps Lock jest włączony.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importuj konta</value>
+  </data>
 </root>

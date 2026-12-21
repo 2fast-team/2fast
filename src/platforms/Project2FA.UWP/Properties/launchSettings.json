@@ -1,7 +1,8 @@
 {
   "profiles": {
     "Project2FA.NUWP": {
-      "commandName": "MsixPackage"
+      "commandName": "MsixPackage",
+      "nativeDebugging": true
     }
   }
 }

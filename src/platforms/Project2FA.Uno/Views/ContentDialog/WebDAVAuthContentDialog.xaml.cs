@@ -8,13 +8,43 @@ namespace Project2FA.Uno.Views;
 
 public sealed partial class WebDAVAuthContentDialog : ContentDialog
 {
+    private bool _autoStartFlowV2Started;
+
     public WebDAVAuthContentDialogViewModel ViewModel => DataContext as WebDAVAuthContentDialogViewModel;
 
     public WebDAVAuthContentDialog()
     {
         this.InitializeComponent();
         // Refresh x:Bind when the DataContext changes.
-        DataContextChanged += (s, e) => Bindings.Update();
+        DataContextChanged += (s, e) =>
+        {
+            Bindings.Update();
+            TryAutoStartFlowV2();
+        };
+        Loaded += WebDAVAuthContentDialog_Loaded;
+    }
+
+    private void WebDAVAuthContentDialog_Loaded(object sender, RoutedEventArgs e)
+    {
+        TryAutoStartFlowV2();
+    }
+
+    /// <summary>
+    /// Nextcloud: start the external Login Flow v2 automatically once the
+    /// dialog and its view model are ready.
+    /// </summary>
+    private void TryAutoStartFlowV2()
+    {
+        if (_autoStartFlowV2Started)
+        {
+            return;
+        }
+        if (ViewModel is { AutoStartFlowV2: true } viewModel
+            && viewModel.StartLoginFlowV2Command.CanExecute(null))
+        {
+            _autoStartFlowV2Started = true;
+            viewModel.StartLoginFlowV2Command.Execute(null);
+        }
     }
 
     /// <summary>

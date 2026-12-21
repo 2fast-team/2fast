@@ -71,8 +71,6 @@
   <Folder Name="/Platforms/">
     <Project Path="src/platforms/Project2FA.Shared/Project2FA.Shared.shproj" />
     <Project Path="src/platforms/Project2FA.Uno/Project2FA.Uno.csproj">
-      <BuildType Solution="Ad-Hoc|*" Project="Release" />
-      <BuildType Solution="AppStore|*" Project="Release" />
       <Deploy />
     </Project>
     <Project Path="src/platforms/Project2FA.UWP/Project2FA.UWP.csproj" Id="f23d0efe-2c91-4976-9dcb-065b91fc2797">
@@ -89,6 +87,7 @@
     <Project Path="src/platforms/Project2FA.UWP/Project2FA.UWPNet.csproj">
       <BuildType Solution="Ad-Hoc|*" Project="Release" />
       <BuildType Solution="AppStore|*" Project="Release" />
+      <BuildType Solution="Debug|*" Project="Debug" />
       <Platform Solution="*|Any CPU" Project="x64" />
       <Platform Solution="*|ARM64" Project="arm64" />
       <Platform Solution="*|x64" Project="x64" />

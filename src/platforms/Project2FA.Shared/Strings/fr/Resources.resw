@@ -1542,4 +1542,7 @@ L'application prend en charge une configuration MDM pour une gestion centralisé
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Verr. Maj. est activée.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importer des comptes</value>
+  </data>
 </root>

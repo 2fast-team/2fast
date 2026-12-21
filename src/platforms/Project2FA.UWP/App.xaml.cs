@@ -105,7 +105,7 @@ namespace Project2FA.UWP
             container.RegisterSingleton<ISettingsHelper, SettingsHelper>();
             container.RegisterSingleton<IWebApiService, WebApiService>();
             container.RegisterSingleton<IGestureService, GestureService>();
-            container.RegisterSingleton<UNOversal.Services.Serialization.ISerializationService, SerializationService>();
+            container.RegisterSingleton<ISerializationService, SerializationService>();
             container.RegisterSingleton<ISerializationCryptoService, SerializationCryptoService>();
             container.RegisterSingleton<ISettingsAdapter, LocalSettingsAdapter>();
             container.RegisterSingleton<IProject2FAParser, Project2FAParser>();
@@ -121,6 +121,7 @@ namespace Project2FA.UWP
             container.RegisterSingleton<ShellPage, ShellPage>();
             container.RegisterSingleton<LoginPage, LoginPage>();
             container.RegisterForNavigationAotSafe<AccountCodePage, AccountCodePageViewModel>();
+            //Func<WelcomePageViewModel> welcomeViewModelFactory = () => new WelcomePageViewModel();
             container.RegisterForNavigationAotSafe<WelcomePage, WelcomePageViewModel>();
             container.RegisterForNavigationAotSafe<SettingPage, SettingPageViewModel>();
             container.RegisterForNavigationAotSafe<BlankPage, BlankPageViewModel>();

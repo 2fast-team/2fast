@@ -1544,4 +1544,7 @@
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Caps Lock がオンです。</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>アカウントのインポート</value>
+  </data>
 </root>

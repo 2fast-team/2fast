@@ -7,10 +7,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using System;
 using Project2FA.Shared.Models;
+using Project2FA.Services;
 using UNOversal.Ioc;
 using UNOversal.Services.File;
 using UNOversal.Services.Serialization;
 using UNOversal.Services.Logging;
+using UNOversal.Services.Network;
+using UNOversal.Services.Secrets;
 
 #if WINDOWS_UWP
 using Project2FA.UWP;
@@ -35,8 +38,8 @@ namespace Project2FA.ViewModels
 #endif
     public partial class WelcomePageViewModel : ObservableObject
     {
-        IDialogService _dialogService { get; set; }
-        INavigationService _navigationService { get; set; }
+        //IDialogService _dialogService { get; set; }
+        //INavigationService _navigationService { get; set; }
 
         public INavigationService InitialNavigationService { get; internal set; }
         
@@ -61,27 +64,25 @@ namespace Project2FA.ViewModels
 
         public WelcomePageViewModel()
         {
-            
-        }
+            //_dialogService = App.Current.Container.Resolve<IDialogService>();
+            //_navigationService = navigationService ?? throw new System.ArgumentNullException(nameof(navigationService));
 
-        public WelcomePageViewModel(IDialogService dialogService, INavigationService navigationService)
-        {
-            _dialogService = dialogService ?? throw new System.ArgumentNullException(nameof(dialogService));
-            _navigationService = navigationService ?? throw new System.ArgumentNullException(nameof(navigationService));
+            NewFileViewModel = new NewDataFilePageViewModel(
+                App.Current.Container.Resolve<IFileService>(),
+                App.Current.Container.Resolve<IDialogService>(),
+                App.ShellPageInstance.ViewModel.NavigationService,
+                App.Current.Container.Resolve<ISerializationService>(),
+                App.Current.Container.Resolve<ILoggingService>());
 
-            NewFileViewModel = App.Current.Container.Resolve<NewDataFilePageViewModel>(
-                (typeof(IFileService), App.Current.Container.Resolve<IFileService>()),
-                (typeof(IDialogService), App.Current.Container.Resolve<IDialogService>()),
-                (typeof(INavigationService), App.ShellPageInstance.ViewModel.NavigationService),
-                (typeof(ISerializationService), App.Current.Container.Resolve<ISerializationService>()),
-                (typeof(ILoggingService), App.Current.Container.Resolve<ILoggingService>()));
-
-            LoadFileViewModel = App.Current.Container.Resolve<UseDataFilePageViewModel>(
-                (typeof(IFileService), App.Current.Container.Resolve<IFileService>()),
-                (typeof(IDialogService), App.Current.Container.Resolve<IDialogService>()),
-                (typeof(INavigationService), App.ShellPageInstance.ViewModel.NavigationService),
-                (typeof(ISerializationService), App.Current.Container.Resolve<ISerializationService>()),
-                (typeof(ILoggingService), App.Current.Container.Resolve<ILoggingService>()));
+            LoadFileViewModel = new UseDataFilePageViewModel(
+                App.Current.Container.Resolve<IFileService>(),
+                App.Current.Container.Resolve<ISerializationService>(),
+                App.Current.Container.Resolve<ISerializationCryptoService>(),
+                App.Current.Container.Resolve<INetworkService>(),
+                App.ShellPageInstance.ViewModel.NavigationService,
+                App.Current.Container.Resolve<ISecretService>(),
+                App.Current.Container.Resolve<IDialogService>(),
+                App.Current.Container.Resolve<ILoggingService>());
 
             // disable the navigation to other pages
             App.ShellPageInstance.ViewModel.NavigationIsAllowed = false;
@@ -100,6 +101,8 @@ namespace Project2FA.ViewModels
             SelectLoadLocalCommand = new AsyncRelayCommand(SelectLoadLocalCommandTask);
 
             SelectLoadWebDAVCommand = new AsyncRelayCommand(SelectLoadWebDAVCommandTask);
+
+            //ShowInitialView();
         }
 
 

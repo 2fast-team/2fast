@@ -1542,4 +1542,7 @@ Applikasjonen støtter en MDM-konfigurasjon for sentralisert administrasjon av a
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Caps Lock er på.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importer kontoer</value>
+  </data>
 </root>

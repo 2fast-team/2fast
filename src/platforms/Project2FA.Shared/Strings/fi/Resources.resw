@@ -1542,4 +1542,7 @@ Sovellus tukee MDM-konfiguraatiota sovelluksen keskitettyä hallintaa varten yri
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Caps Lock on käytössä.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Tuo tilejä</value>
+  </data>
 </root>

@@ -1542,4 +1542,7 @@
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Το Caps Lock είναι ενεργοποιημένο.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Εισαγωγή λογαριασμών</value>
+  </data>
 </root>

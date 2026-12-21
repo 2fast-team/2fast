@@ -1523,6 +1523,24 @@ The application supports an MDM configuration for centralised management of the 
   <data name="WelcomePageBreadcrumbLoadWebDAV" xml:space="preserve">
     <value>WebDAV</value>
   </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Description" xml:space="preserve">
+    <value>Folder selection and load file</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewDatafile.Header" xml:space="preserve">
+    <value>Locale file</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Description" xml:space="preserve">
+    <value>Service login and load file</value>
+  </data>
+  <data name="SelectLoadWelcomePageNewWebDAVFile.Header" xml:space="preserve">
+    <value>WebDAV file</value>
+  </data>
+  <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
+    <value>Caps Lock is on.</value>
+  </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Import accounts</value>
+  </data>
   <data name="WebDAVAuthServerAddressEmpty" xml:space="preserve">
     <value>Please enter the server address first.</value>
   </data>
@@ -1565,15 +1583,6 @@ The application supports an MDM configuration for centralised management of the 
   <data name="WebDAVAuthTitle" xml:space="preserve">
     <value>Login</value>
   </data>
-  <data name="WebDAVAuthContentDialogMain.Title" xml:space="preserve">
-    <value>Nextcloud login</value>
-  </data>
-  <data name="WebDAVAuthContentDialogMain.PrimaryButtonText" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="WebDAVAuthContentDialogMain.CloseButtonText" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="WebDAVAuthServerAddressBox.Header" xml:space="preserve">
     <value>Server address</value>
   </data>
@@ -1591,20 +1600,5 @@ The application supports an MDM configuration for centralised management of the 
   </data>
   <data name="WebDAVAuthSuccessText.Text" xml:space="preserve">
     <value>Login successful!</value>
-  </data>
-  <data name="SelectLoadWelcomePageNewDatafile.Description" xml:space="preserve">
-    <value>Folder selection and load file</value>
-  </data>
-  <data name="SelectLoadWelcomePageNewDatafile.Header" xml:space="preserve">
-    <value>Locale file</value>
-  </data>
-  <data name="SelectLoadWelcomePageNewWebDAVFile.Description" xml:space="preserve">
-    <value>Service login and load file</value>
-  </data>
-  <data name="SelectLoadWelcomePageNewWebDAVFile.Header" xml:space="preserve">
-    <value>WebDAV file</value>
-  </data>
-  <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
-    <value>Caps Lock is on.</value>
   </data>
 </root>

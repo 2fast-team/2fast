@@ -20,7 +20,7 @@ namespace Project2FA.UWP.Views
 
     public sealed partial class SelectNewViewWelcomePage : Page
     {
-        WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
+        public WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
         public SelectNewViewWelcomePage()
         {
             this.InitializeComponent();

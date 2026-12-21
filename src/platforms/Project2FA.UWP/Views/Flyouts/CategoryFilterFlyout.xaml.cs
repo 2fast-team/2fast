@@ -24,7 +24,14 @@ namespace Project2FA.UWP.Views
             if (e.ClickedItem is CategoryModel item)
             {
                 item.IsSelected = !item.IsSelected;
-                ViewModel.CanSaveFilter = true;
+                if(ViewModel.GlobalTempCategories.Count(x => x.IsSelected == true) == 0)
+                {
+                    ViewModel.CanSaveFilter = false;
+                }
+                else
+                {
+                    ViewModel.CanSaveFilter = true;
+                }   
             }
         }
 

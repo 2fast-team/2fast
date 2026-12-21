@@ -6,7 +6,7 @@ namespace Project2FA.UWP.Views
 
     public sealed partial class CreateNewWebDAVViewWelcomePage : Page
     {
-        WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
+        public WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
         public CreateNewWebDAVViewWelcomePage()
         {
             this.InitializeComponent();

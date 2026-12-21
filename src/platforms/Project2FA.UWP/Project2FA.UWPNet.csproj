@@ -30,6 +30,7 @@
 	<AppxBundle>Always</AppxBundle>
 	<HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
 	<AppxBundlePlatforms>x64</AppxBundlePlatforms>
+	<!--<AppxPackageIncludePrivateSymbols>true</AppxPackageIncludePrivateSymbols>-->
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <DefineConstants>$(DefineConstants);WINDOWS_UWP</DefineConstants>
@@ -114,13 +115,13 @@
 			<Version>2.8.7</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Web.WebView2">
-			<Version>1.0.4370.26</Version>
+			<Version>1.0.4402.50</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Xaml.Behaviors.Uwp.Managed">
 			<Version>3.0.1</Version>
 		</PackageReference>
 		<PackageReference Include="QRCoder">
-			<Version>1.9.0</Version>
+			<Version>1.10.0</Version>
 		</PackageReference>
 		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
 		<PackageReference Include="ZXing.Net">
@@ -158,4 +159,8 @@
 	<Import Project="..\..\submodules\UNOversalTemplate\UNOversalTemplate.Core\UNOversalTemplate.Core.projitems" Label="Shared" />
 	<Import Project="..\Project2FA.Shared\Project2FA.Shared.projitems" Label="Shared" />
 	<Import Project="..\..\submodules\UNOversalTemplate\UNOversalTemplate.IoC.MS\UNOversalTemplate.IoC.MS.projitems" Label="Shared" />
+	<ItemGroup>
+	  <Page Remove="C:\Xamarin\2fast\src\platforms\Project2FA.Shared\Controls\ImageEx\ImageEx.xaml" />
+	  <Page Remove="C:\Xamarin\2fast\src\platforms\Project2FA.Shared\Controls\SettingsGroup\SettingsGroup.xaml" />
+	</ItemGroup>
 </Project>

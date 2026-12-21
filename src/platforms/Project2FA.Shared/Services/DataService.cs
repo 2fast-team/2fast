@@ -285,6 +285,8 @@ namespace Project2FA.Services
         /// </summary>
         private async Task CheckLocalDatafile()
         {
+            bool collectionAccessAcquired = false;
+
             if (Collection.Count == 0)
             {
                 // loading animation only for empty collection
@@ -389,6 +391,7 @@ namespace Project2FA.Services
 #endif
                 {
                     await CollectionAccessSemaphore.WaitAsync();
+                    collectionAccessAcquired = true;
                     // prevent write of the datafile to folder
                     _initialization = true;
                     try
@@ -553,7 +556,6 @@ namespace Project2FA.Services
                             nsUrl.StopAccessingSecurityScopedResource();
                         }
                         #endif
-                        IsLoading = false;
                     }
                 }
                 // file not found case
@@ -609,7 +611,11 @@ namespace Project2FA.Services
             {
                 // writing status for the data file is activated again
                 _initialization = false;
-                CollectionAccessSemaphore.Release();
+                IsLoading = false;
+                if (collectionAccessAcquired)
+                {
+                    CollectionAccessSemaphore.Release();
+                }
             }
 
             //check if a newer version is available or the current file must be uploaded

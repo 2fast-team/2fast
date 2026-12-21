@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using WebDAVClient;
 using System.Threading;
 using System.Threading.Tasks;
 using UNOversal.Ioc;
@@ -25,110 +26,21 @@ namespace Project2FA.ViewModels
 {
     public partial class WebDAVAuthContentDialogViewModel : ObservableObject, IDialogInitialize
     {
+        private string _errorMessage;
+        private bool _isError;
+        private bool _isSuccessFlag;
+        private bool _isPollingEnabled;
+        private bool _useEmbeddedWebView;
+        private bool _autoStartFlowV2;
+        private string _dialogTitle;
+        private string _serverAddress;
+        private Uri _url;
         public ICommand StartLoginFlowV2Command { get; }
 
         public WebDAVAuthContentDialogViewModel()
         {
-            StartLoginFlowV2Command = new AsyncRelayCommand(StartLoginFlowV2Async);
+            StartLoginFlowV2Command = new AsyncRelayCommand(StartLoginFlowV2CommandTask);
         }
-        private bool _useEmbeddedWebView;
-        public bool UseEmbeddedWebView
-        {
-            get => _useEmbeddedWebView;
-            set
-            {
-                if(SetProperty(ref _useEmbeddedWebView, value))
-                {
-                    OnUseEmbeddedWebViewChanged(value);
-                    OnPropertyChanged(nameof(IsFlowV2));
-                    OnPropertyChanged(nameof(IsFlowV2Inverse));
-                }
-            }
-        }
-
-        private bool _isPollingEnabled;
-        public bool IsPollingFlag
-        {
-            get => _isPollingEnabled;
-            set => SetProperty(ref _isPollingEnabled, value);
-        }
-
-        public bool IsPollingInverseFlag
-        {
-            get => !_isPollingEnabled;
-            set => SetProperty(ref _isPollingEnabled, !value);
-        }
-
-        private bool _isSuccessFlag;
-
-        public bool IsSuccessFlag
-        {
-            get => _isSuccessFlag;
-            set
-            {
-                if (SetProperty(ref _isSuccessFlag, value))
-                {
-                    OnPropertyChanged(nameof(IsSuccess));
-                    OnPropertyChanged(nameof(IsSuccessInverse));
-                }
-            }
-        }
-
-        private bool _isError;
-        public bool IsError
-        {
-            get => _isError;
-            set => SetProperty(ref _isError, value);
-        }
-
-        private string _errorMessage;
-        public string ErrorMessage
-        {
-            get => _errorMessage;
-            set => SetProperty(ref _errorMessage, value);
-        }
-
-        private string _serverAddress;
-        public string ServerAddress
-        {
-            get => _serverAddress;
-            set => SetProperty(ref _serverAddress, value);
-        }
-
-        private string _loginUrl;
-        public string LoginUrl 
-        {
-            get => _loginUrl;
-            set
-            {
-                if(SetProperty(ref _loginUrl, value))
-                {
-                    OnServerAddressChanged(value);
-                }
-            }
-        }
-
-        // v1 WebView2 source
-        private Uri _url;
-        public Uri URL
-        {
-            get => _url;
-            private set => SetProperty(ref _url, value);
-        }
-
-        // cancellation for the poll loop
-        private CancellationTokenSource _pollCts;
-
-        // ── Computed state properties used by x:Bind in XAML ────────────────────
-        public bool IsFlowV2 => UseEmbeddedWebView ? false : true;
-        public bool IsFlowV2Inverse => UseEmbeddedWebView ? true : false;
-        public bool IsPolling => IsPollingFlag ? true : false;
-        public bool IsPollingInverse => IsPollingFlag ? false : true;
-        public bool IsSuccess => IsSuccessFlag ? true : false;
-        public bool IsSuccessInverse => !IsSuccessFlag;
-
-        // ── bool inverse of IsPollingFlag (safe for IsEnabled bindings) ─────────
-        public bool IsNotPolling => !IsPollingFlag;
 
         // ── init ────────────────────────────────────────────────────────────────
         public void Initialize(IDialogParameters parameters)
@@ -137,7 +49,22 @@ namespace Project2FA.ViewModels
             {
                 ServerAddress = addr.TrimEnd('/');
             }
-            UseEmbeddedWebView = false; // Prefer Login Flow v2; embedded WebView is the legacy fallback.
+            if (parameters.TryGetValue<bool>("autoStartFlowV2", out var autoStart))
+            {
+                AutoStartFlowV2 = autoStart;
+                // Login Flow v2 is Nextcloud-only; ownCloud uses the embedded WebView (v1).
+                UseEmbeddedWebView = !autoStart;
+            }
+            else
+            {
+                UseEmbeddedWebView = false; // Prefer Login Flow v2; embedded WebView is the legacy fallback.
+            }
+
+            if(parameters.TryGetValue<string>("IsOwnCloudServer", out var title))
+            {
+                DialogTitle = title;
+            }
+
         }
 
         // ── react to mode changes ───────────────────────────────────────────────
@@ -157,9 +84,15 @@ namespace Project2FA.ViewModels
             }
         }
 
-        // ── Login Flow v2: initiate ─────────────────────────────────────────────
-        public async Task StartLoginFlowV2Async()
+        private void CheckCredentialsSecretVault()
         {
+
+        }
+
+        // ── Login Flow v2: initiate ─────────────────────────────────────────────
+        public async Task StartLoginFlowV2CommandTask()
+        {
+
             IsError = false;
             ErrorMessage = null;
             IsPollingFlag = false;
@@ -180,12 +113,15 @@ namespace Project2FA.ViewModels
             NextcloudLoginFlowV2Response flowResponse;
             try
             {
-                using var http = new HttpClient();
+                using var http = CreateHttpClient();
                 ConfigureHttpVersion(http);
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
                 var httpResponse = await http.PostAsync(initUrl, content: null);
                 if (!httpResponse.IsSuccessStatusCode)
                 {
+                    // Login Flow v2 may be disabled on the server; fall back to the
+                    // embedded WebView (Login Flow v1) so the user can still sign in.
+                    UseEmbeddedWebView = true;
                     IsError = true;
                     ErrorMessage = string.Format(
                         Strings.Resources.WebDAVAuthFlowV2InitFailed,
@@ -199,6 +135,8 @@ namespace Project2FA.ViewModels
             }
             catch (Exception ex)
             {
+                // Fall back to the embedded WebView (Login Flow v1) on init errors.
+                UseEmbeddedWebView = true;
                 IsError = true;
                 ErrorMessage = ex.Message;
                 return;
@@ -234,7 +172,7 @@ namespace Project2FA.ViewModels
             }
 
             _pollCts?.Cancel();
-            _pollCts = new CancellationTokenSource(TimeSpan.FromMinutes(20));
+            _pollCts = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             await PollForCredentialsAsync(flowResponse.Poll.Endpoint, flowResponse.Poll.Token, _pollCts.Token);
         }
 
@@ -243,7 +181,7 @@ namespace Project2FA.ViewModels
             var serializer = App.Current.Container.Resolve<ISerializationService>();
             var secretService = App.Current.Container.Resolve<ISecretService>();
 
-            using var http = new HttpClient();
+            using var http = CreateHttpClient();
             ConfigureHttpVersion(http);
             http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
 
@@ -323,6 +261,24 @@ namespace Project2FA.ViewModels
             }
         }
 
+        /// <summary>
+        /// Creates an HttpClient that prefers HTTP/2 and tries all resolved IP addresses in
+        /// parallel (Happy Eyeballs style), so an unreachable IPv6 address does not delay the
+        /// connection by several seconds.
+        /// </summary>
+        private static HttpClient CreateHttpClient()
+        {
+#if NET5_0_OR_GREATER
+            var handler = new SocketsHttpHandler
+            {
+                ConnectCallback = HappyEyeballsConnect.ConnectAsync
+            };
+            return new HttpClient(handler);
+#else
+            return new HttpClient();
+#endif
+        }
+
         private static void ConfigureHttpVersion(HttpClient http)
         {
 #if NET5_0_OR_GREATER
@@ -342,5 +298,123 @@ namespace Project2FA.ViewModels
             OnPropertyChanged(nameof(IsPolling));
             OnPropertyChanged(nameof(IsPollingInverse));
         }
+
+#region Get_Set
+        /// <summary>
+        /// True when the caller detected a Nextcloud server and the external
+        /// Login Flow v2 should start automatically once the dialog is shown.
+        /// </summary>
+        public bool AutoStartFlowV2
+        {
+            get => _autoStartFlowV2;
+            set => SetProperty(ref _autoStartFlowV2, value);
+        }
+
+
+        public bool UseEmbeddedWebView
+        {
+            get => _useEmbeddedWebView;
+            set
+            {
+                if (SetProperty(ref _useEmbeddedWebView, value))
+                {
+                    OnUseEmbeddedWebViewChanged(value);
+                    OnPropertyChanged(nameof(IsFlowV2));
+                    OnPropertyChanged(nameof(IsFlowV2Inverse));
+                }
+            }
+        }
+
+
+        public bool IsPollingFlag
+        {
+            get => _isPollingEnabled;
+            set => SetProperty(ref _isPollingEnabled, value);
+        }
+
+        public bool IsPollingInverseFlag
+        {
+            get => !_isPollingEnabled;
+            set => SetProperty(ref _isPollingEnabled, !value);
+        }
+
+
+
+        public bool IsSuccessFlag
+        {
+            get => _isSuccessFlag;
+            set
+            {
+                if (SetProperty(ref _isSuccessFlag, value))
+                {
+                    OnPropertyChanged(nameof(IsSuccess));
+                    OnPropertyChanged(nameof(IsSuccessInverse));
+                }
+            }
+        }
+
+
+        public bool IsError
+        {
+            get => _isError;
+            set => SetProperty(ref _isError, value);
+        }
+
+
+        public string ErrorMessage
+        {
+            get => _errorMessage;
+            set => SetProperty(ref _errorMessage, value);
+        }
+
+
+        public string ServerAddress
+        {
+            get => _serverAddress;
+            set => SetProperty(ref _serverAddress, value);
+        }
+
+        private string _loginUrl;
+        public string LoginUrl
+        {
+            get => _loginUrl;
+            set
+            {
+                if (SetProperty(ref _loginUrl, value))
+                {
+                    OnServerAddressChanged(value);
+                }
+            }
+        }
+
+        // v1 WebView2 source
+
+        public Uri URL
+        {
+            get => _url;
+            private set => SetProperty(ref _url, value);
+        }
+
+        public string DialogTitle
+        {
+            get => _dialogTitle;
+            set => SetProperty(ref _dialogTitle, value);
+        }
+
+        // cancellation for the poll loop
+        private CancellationTokenSource _pollCts;
+
+        // ── Computed state properties used by x:Bind in XAML ────────────────────
+        public bool IsFlowV2 => UseEmbeddedWebView ? false : true;
+        public bool IsFlowV2Inverse => UseEmbeddedWebView ? true : false;
+        public bool IsPolling => IsPollingFlag ? true : false;
+        public bool IsPollingInverse => IsPollingFlag ? false : true;
+        public bool IsSuccess => IsSuccessFlag ? true : false;
+        public bool IsSuccessInverse => !IsSuccessFlag;
+
+        // ── bool inverse of IsPollingFlag (safe for IsEnabled bindings) ─────────
+        public bool IsNotPolling => !IsPollingFlag;
+
+#endregion
     }
 }

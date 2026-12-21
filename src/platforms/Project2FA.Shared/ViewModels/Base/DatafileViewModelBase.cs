@@ -57,6 +57,9 @@ namespace Project2FA.ViewModels
         private bool _webDAVCredentialsEntered;
 
         private bool _isWebDAVServerAddressValid;
+        private bool _isNextcloudServer;
+
+        private bool _isOwnCloudServer;
 
         public ICommand PrimaryButtonCommand { get; internal set; }
         public ICommand ChangePathCommand { get; internal set; }
@@ -197,6 +200,8 @@ namespace Project2FA.ViewModels
         public async Task<(bool success, Status? result)> CheckServerStatus()
         {
             IsWebDAVServerAddressValid = false;
+            IsNextcloudServer = false;
+            IsOwnCloudServer = false;
             INetworkService networkService = App.Current.Container.Resolve<INetworkService>();
 
             if (await networkService.GetIsInternetAvailableAsync())
@@ -209,6 +214,12 @@ namespace Project2FA.ViewModels
                         if (result.Installed && result.Maintenance == false)
                         {
                             IsWebDAVServerAddressValid = true;
+                            // Login Flow v2 is a Nextcloud-only feature; ownCloud instances
+                            // must fall back to the embedded WebView (Login Flow v1).
+                            IsNextcloudServer = result.Productname != null &&
+                                result.Productname.Contains("Nextcloud", StringComparison.OrdinalIgnoreCase);
+                            IsOwnCloudServer = result.Productname != null &&
+                                result.Productname.Contains("ownCloud", StringComparison.OrdinalIgnoreCase);
                             return (true, result);
                         }
                     }
@@ -615,6 +626,21 @@ namespace Project2FA.ViewModels
         { 
             get => _isWebDAVServerAddressValid;
             set => SetProperty(ref _isWebDAVServerAddressValid, value);
+        }
+
+        /// <summary>
+        /// True if the checked server reports itself as Nextcloud (via status.php Productname).
+        /// </summary>
+        public bool IsNextcloudServer
+        {
+            get => _isNextcloudServer;
+            set => SetProperty(ref _isNextcloudServer, value);
+        }
+
+        public bool IsOwnCloudServer
+        {
+            get => _isOwnCloudServer;
+            set => SetProperty(ref _isOwnCloudServer, value);
         }
 
         #endregion

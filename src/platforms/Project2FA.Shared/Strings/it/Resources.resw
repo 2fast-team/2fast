@@ -1544,4 +1544,7 @@ L'applicazione supporta una configurazione MDM per la gestione centralizzata del
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Il blocco maiuscole è attivo.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importazione dei conti</value>
+  </data>
 </root>

@@ -17,6 +17,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Project2FA.Core.Utils;
 using UNOversal.Services.Logging;
+using System.ComponentModel;
 #if WINDOWS_UWP && NET9_0_OR_GREATER
 using WinRT;
 #endif
@@ -45,7 +46,7 @@ using Symptum.UI.Markdown;
 namespace Project2FA.ViewModels
 {
 #if !WINDOWS_UWP
-    [Bindable]
+    [Microsoft.UI.Xaml.Data.Bindable]
 #endif
 
 #if WINDOWS_UWP || !__MOBILE__
@@ -96,6 +97,7 @@ namespace Project2FA.ViewModels
             DialogService = dialogService;
             NavigationService = navigationService;
             LoggingService = loggingService;
+            TwoFADataService.PropertyChanged += TwoFADataService_PropertyChanged;
 
             App.ShellPageInstance.ShellViewInternal.IsPaneVisible = true;
 
@@ -552,6 +554,7 @@ namespace Project2FA.ViewModels
                 {
                     _dispatcherTimerDeletedModel.Stop();
                 }
+                TwoFADataService.PropertyChanged -= TwoFADataService_PropertyChanged;
                 TwoFADataService.TOTPEventStopwatch.Reset();
             }
             if (!_proFeatureRequest)
@@ -566,6 +569,16 @@ namespace Project2FA.ViewModels
         }
 
         public DataService TwoFADataService => DataService.Instance;
+
+        public bool IsLoading => TwoFADataService.IsLoading;
+
+        private void TwoFADataService_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(DataService.IsLoading))
+            {
+                OnPropertyChanged(nameof(IsLoading));
+            }
+        }
 
         /// <summary>
         /// Starts the dialog to share the account information as QR code

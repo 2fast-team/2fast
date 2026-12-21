@@ -1,6 +1,7 @@
 ﻿using Project2FA.Services;
 using Project2FA.Shared.Models;
 using Project2FA.ViewModels;
+using System.Threading.Tasks;
 using UNOversal.Navigation;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -9,7 +10,7 @@ namespace Project2FA.UWP.Views
 {
     public sealed partial class WelcomePage : Page
     {
-        WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
+        public WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
         public WelcomePage()
         {
             this.InitializeComponent();
@@ -27,7 +28,12 @@ namespace Project2FA.UWP.Views
                 PageImageBackgroundBorder.Visibility = Visibility.Collapsed;
             }
             ViewModel.InitialNavigationService = NavigationFactory.Create(InitialNavigationFrame);
-            ViewModel.ShowInitialView();
+            _ = LoadInitialView();
+        }
+
+        private async Task LoadInitialView()
+        {
+            await ViewModel.ShowInitialView();
         }
 
         private void InitialNavigationFrame_Navigated(object sender, Windows.UI.Xaml.Navigation.NavigationEventArgs e)
@@ -35,11 +41,11 @@ namespace Project2FA.UWP.Views
 
         }
 
-        private void NavigationBreadcrumbBar_ItemClicked(Microsoft.UI.Xaml.Controls.BreadcrumbBar sender, Microsoft.UI.Xaml.Controls.BreadcrumbBarItemClickedEventArgs args)
+        private async void NavigationBreadcrumbBar_ItemClicked(Microsoft.UI.Xaml.Controls.BreadcrumbBar sender, Microsoft.UI.Xaml.Controls.BreadcrumbBarItemClickedEventArgs args)
         {
             if (args.Item is BreadcrumbNavigationModel item)
             {
-                ViewModel.NavigateBackToBreadcrumbItem(item);
+                await ViewModel.NavigateBackToBreadcrumbItem(item);
             }
 
         }

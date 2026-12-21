@@ -1540,4 +1540,7 @@ Rakendus toetab MDM-konfiguratsiooni rakenduse tsentraliseeritud haldamiseks ett
   <data name="LoginPageCapsLockWarning.Text" xml:space="preserve">
     <value>Caps Lock on sisse lülitatud.</value>
   </data>
+  <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kontode importimine</value>
+  </data>
 </root>

@@ -49,7 +49,7 @@ namespace WebDAVClient
         /// <summary>
         /// The HTTP handler
         /// </summary>
-        private readonly HttpClientHandler _httpClientHandler;
+        private readonly HttpMessageHandler _httpClientHandler;
 
         /// <summary>
         /// Nextcloud WebDAV access path.
@@ -147,37 +147,7 @@ namespace WebDAVClient
 
             _url = url;
 
-            _httpClientHandler = new HttpClientHandler()
-            {
-                PreAuthenticate = true,
-                ClientCertificateOptions = ClientCertificateOption.Automatic,
-                // Specify the user credentials.
-                Credentials = passwordCredential
-            };
-
-            _httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) =>
-            {
-                if (ignoreServerCertificateErrors)
-                {
-                    IgnoreServerCertificateErrors = true;
-                    // Specify which certificate errors should be ignored.
-                    //TODO check if other errors should be ignored
-                    return errors == System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable;
-                }
-                else
-                {
-                    switch (errors)
-                    {
-                        case System.Net.Security.SslPolicyErrors.None:
-                            return true;
-                        case System.Net.Security.SslPolicyErrors.RemoteCertificateChainErrors:
-                        case System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch:
-                        case System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable:
-                        default:
-                            return false;
-                    }
-                }
-            };
+            _httpClientHandler = CreateHttpMessageHandler(passwordCredential, ignoreServerCertificateErrors);
 
             _client = new HttpClient(_httpClientHandler);
             ConfigureHttpClient(_client);
@@ -193,13 +163,62 @@ namespace WebDAVClient
             //_client.DefaultRequestHeaders.Add("OCS-APIRequest", "true");
             _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", encoded);
 
-            _dav = new WebDavSession(_url, _httpClientHandler, PreferredHttpVersion)
+            // Wrap the handler so that WebDAV requests preferring HTTP/2 are allowed to
+            // fall back to a lower version (see HttpVersionFallbackHandler).
+            _dav = new WebDavSession(_url, new HttpVersionFallbackHandler(_httpClientHandler), PreferredHttpVersion)
             {
                 Timeout = Timeout.InfiniteTimeSpan
             };
         }
 
         #endregion
+
+        /// <summary>
+        /// Creates the HTTP message handler used for all requests.
+        /// On .NET 5+ a <see cref="SocketsHttpHandler"/> with a Happy Eyeballs style connect
+        /// callback is used, so all resolved IP addresses are tried in parallel (see
+        /// <see cref="HappyEyeballsConnect"/>). This avoids delays of several seconds when the
+        /// first resolved address (often IPv6) is unreachable.
+        /// </summary>
+        private HttpMessageHandler CreateHttpMessageHandler(NetworkCredential passwordCredential, bool ignoreServerCertificateErrors)
+        {
+            bool ValidateCertificate(System.Security.Cryptography.X509Certificates.X509Certificate certificate,
+                System.Security.Cryptography.X509Certificates.X509Chain chain,
+                System.Net.Security.SslPolicyErrors errors)
+            {
+                if (ignoreServerCertificateErrors)
+                {
+                    IgnoreServerCertificateErrors = true;
+                    // Specify which certificate errors should be ignored.
+                    //TODO check if other errors should be ignored
+                    return errors == System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable;
+                }
+
+                return errors == System.Net.Security.SslPolicyErrors.None;
+            }
+
+#if NET5_0_OR_GREATER
+            SocketsHttpHandler handler = new SocketsHttpHandler
+            {
+                PreAuthenticate = true,
+                // Specify the user credentials.
+                Credentials = passwordCredential,
+                ConnectCallback = HappyEyeballsConnect.ConnectAsync
+            };
+            handler.SslOptions.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => ValidateCertificate(cert, chain, errors);
+            return handler;
+#else
+            HttpClientHandler handler = new HttpClientHandler
+            {
+                PreAuthenticate = true,
+                ClientCertificateOptions = ClientCertificateOption.Automatic,
+                // Specify the user credentials.
+                Credentials = passwordCredential
+            };
+            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => ValidateCertificate(cert, chain, errors);
+            return handler;
+#endif
+        }
 
         private static void ConfigureHttpClient(HttpClient client)
         {
@@ -215,6 +234,31 @@ namespace WebDAVClient
             request.Version = PreferredHttpVersion;
             request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
 #endif
+        }
+
+        /// <summary>
+        /// Ensures that requests preferring HTTP/2 are allowed to fall back to a lower version.
+        /// PortableWebDavLibrary sets Version = 2.0 on every request but leaves the default
+        /// VersionPolicy (RequestVersionExact), which prevents the fast ALPN based fallback
+        /// on servers without HTTP/2 support.
+        /// </summary>
+        private sealed class HttpVersionFallbackHandler : DelegatingHandler
+        {
+            public HttpVersionFallbackHandler(HttpMessageHandler innerHandler)
+                : base(innerHandler)
+            {
+            }
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+#if NET5_0_OR_GREATER
+                if (request.VersionPolicy == HttpVersionPolicy.RequestVersionExact && request.Version.Major >= 2)
+                {
+                    request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+                }
+#endif
+                return base.SendAsync(request, cancellationToken);
+            }
         }
 
         #region Settings
@@ -682,47 +726,49 @@ namespace WebDAVClient
                 return (null, HttpStatusCode.NotFound);
             }
 
-            HttpClientHandler httpClientHandler = new HttpClientHandler
-            {
-                AllowAutoRedirect = false
-            };
-
-            httpClientHandler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) =>
+            bool ValidateCertificate(System.Security.Cryptography.X509Certificates.X509Certificate certificate,
+                System.Security.Cryptography.X509Certificates.X509Chain chain,
+                System.Net.Security.SslPolicyErrors errors)
             {
                 if (ignoreServerCertificateErrors)
                 {
                     // Specify which certificate errors should be ignored.
-                    if (errors == System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
+                    return errors == System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable;
                 }
-                else
-                {
-                    switch (errors)
-                    {
-                        case System.Net.Security.SslPolicyErrors.None:
-                            return true;
-                        case System.Net.Security.SslPolicyErrors.RemoteCertificateChainErrors:
-                        case System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch:
-                        case System.Net.Security.SslPolicyErrors.RemoteCertificateNotAvailable:
-                        default:
-                            return false;
-                    }
-                }
-            };
 
-            if (networkCredential != null)
-            {
-                httpClientHandler.Credentials = networkCredential;
+                return errors == System.Net.Security.SslPolicyErrors.None;
             }
 
+            HttpMessageHandler httpClientHandler;
+#if NET5_0_OR_GREATER
+            // Try all resolved IP addresses in parallel (see HappyEyeballsConnect) to avoid
+            // delays when the first resolved address (often IPv6) is unreachable.
+            // SocketsHttpHandler never follows redirects, which matches AllowAutoRedirect = false.
+            SocketsHttpHandler socketsHandler = new SocketsHttpHandler
+            {
+                ConnectCallback = HappyEyeballsConnect.ConnectAsync
+            };
+            socketsHandler.SslOptions.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => ValidateCertificate(cert, chain, errors);
+            if (networkCredential != null)
+            {
+                socketsHandler.Credentials = networkCredential;
+            }
+            httpClientHandler = socketsHandler;
+#else
+            HttpClientHandler fallbackHandler = new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => ValidateCertificate(cert, chain, errors)
+            };
+            if (networkCredential != null)
+            {
+                fallbackHandler.Credentials = networkCredential;
+            }
+            httpClientHandler = fallbackHandler;
+#endif
+
             using HttpClient client = new HttpClient(httpClientHandler);
-            ConfigureHttpClient(client);
+            //ConfigureHttpClient(client);
 
             client.DefaultRequestHeaders.Add("Pragma", "no-cache");
 

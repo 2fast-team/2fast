@@ -6,17 +6,18 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:strings="using:Project2FA.Strings"
     mc:Ignorable="d"
     Style="{StaticResource MyContentDialogStyle}"
-    Title="#Login"
-    PrimaryButtonText="OK"
+    Title="{x:Bind ViewModel.DialogTitle, Mode=OneWay}"
+    PrimaryButtonText="{x:Bind strings:Resources.ButtonTextConfirm}"
     IsPrimaryButtonEnabled="{x:Bind ViewModel.IsSuccessFlag, Mode=OneWay}"
-    CloseButtonText="Cancel"
-    CloseButtonClick="ContentDialog_CloseButtonClick"
-    x:Uid="WebDAVAuthContentDialogMain">
+    CloseButtonText="{x:Bind strings:Resources.ButtonTextCancel}"
+    CloseButtonClick="ContentDialog_CloseButtonClick">
 
     <Grid MinWidth="500" RowSpacing="12">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -69,19 +70,21 @@
                     Text="Login successful!"/>
             </StackPanel>
 
-            <!-- Error message -->
-            <muxc:InfoBar
-                IsOpen="{x:Bind ViewModel.IsError, Mode=OneWay}"
-                Severity="Error"
-                Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                IsClosable="False"/>
-        </StackPanel>
+                </StackPanel>
 
-        <!-- Login Flow v1: embedded WebView2 fallback -->
-        <muxc:WebView2
-            x:Name="LoginWebView"
-            Grid.Row="2"
-            MinHeight="540"
-            Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
-    </Grid>
+                <!-- Error message (outside the v2 panel so it stays visible after a v1 fallback) -->
+                <muxc:InfoBar
+                    Grid.Row="2"
+                    IsOpen="{x:Bind ViewModel.IsError, Mode=OneWay}"
+                    Severity="Error"
+                    Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    IsClosable="False"/>
+
+                <!-- Login Flow v1: embedded WebView2 fallback -->
+                <muxc:WebView2
+                    x:Name="LoginWebView"
+                    Grid.Row="3"
+                    MinHeight="540"
+                    Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
+            </Grid>
 </ContentDialog>

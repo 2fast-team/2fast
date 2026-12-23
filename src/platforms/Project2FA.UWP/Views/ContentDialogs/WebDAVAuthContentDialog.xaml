@@ -31,16 +31,17 @@
 
             <TextBlock
                 x:Uid="WebDAVAuthLoginFlowV2DescText"
+                Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay}"
                 Text="Click the button below to open the sign-in page in your browser. Return here once you have logged in."
                 TextWrapping="Wrap"/>
 
             <!-- Start button (before polling) -->
-            <Button
+            <!--<Button
                 x:Uid="WebDAVAuthStartBrowserLoginButton"
                 HorizontalAlignment="Stretch"
                 Content="Open login in browser"
                 Command="{x:Bind ViewModel.StartLoginFlowV2Command}"
-                Visibility="{x:Bind ViewModel.IsPolling, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
+                Visibility="{x:Bind ViewModel.IsPolling, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>-->
 
             <!-- Polling indicator -->
             <StackPanel
@@ -70,21 +71,21 @@
                     Text="Login successful!"/>
             </StackPanel>
 
-                </StackPanel>
+        </StackPanel>
 
-                <!-- Error message (outside the v2 panel so it stays visible after a v1 fallback) -->
-                <muxc:InfoBar
-                    Grid.Row="2"
-                    IsOpen="{x:Bind ViewModel.IsError, Mode=OneWay}"
-                    Severity="Error"
-                    Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                    IsClosable="False"/>
+        <!-- Error message (outside the v2 panel so it stays visible after a v1 fallback) -->
+        <muxc:InfoBar
+            Grid.Row="2"
+            IsOpen="{x:Bind ViewModel.IsError, Mode=OneWay}"
+            Severity="Error"
+            Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+            IsClosable="False"/>
 
-                <!-- Login Flow v1: embedded WebView2 fallback -->
-                <muxc:WebView2
-                    x:Name="LoginWebView"
-                    Grid.Row="3"
-                    MinHeight="540"
-                    Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
-            </Grid>
+        <!-- Login Flow v1: embedded WebView2 fallback -->
+        <muxc:WebView2
+            x:Name="LoginWebView"
+            Grid.Row="3"
+            MinHeight="540"
+            Visibility="{x:Bind ViewModel.IsFlowV2, Mode=OneWay, Converter={StaticResource VisibleWhenFalseConverter}}"/>
+    </Grid>
 </ContentDialog>

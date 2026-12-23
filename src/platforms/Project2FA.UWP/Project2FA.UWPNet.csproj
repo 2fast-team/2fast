@@ -104,7 +104,7 @@
 			<Version>1.13.1</Version>
 		</PackageReference>
 		<PackageReference Include="Markdig">
-			<Version>1.6.0</Version>
+			<Version>1.8.0</Version>
 		</PackageReference>
 		<!--https://github.com/microsoft/CsWinRT/releases/tag/2.3.1.260716.1-->
 		<PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" />

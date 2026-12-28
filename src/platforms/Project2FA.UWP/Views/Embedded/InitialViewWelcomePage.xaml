@@ -42,13 +42,19 @@
                     RelativePanel.Below="TB_IntroText">
                     <ctwc:SettingsCard 
                         x:Uid="InitialViewWelcomePageNewDatafile"
-                        Background="{ThemeResource SystemAccentColor}"
+                        Style="{StaticResource AccentSettingsCardStyle}"
                         Command="{x:Bind ViewModel.InitialNewCommand}"
                         Description="~InitialViewWelcomePageNewDatafile.Description"
                         Header="~InitialViewWelcomePageNewDatafile.Header"
                         HeaderIcon="{ui:FontIcon Glyph=&#xECCD;}"
                         MinWidth="400"
-                        IsClickEnabled="True" />
+                        IsClickEnabled="True">
+                        <ctwc:SettingsCard.Resources>
+                            <ResourceDictionary>
+                                <SolidColorBrush x:Key="SettingsCardBackgroundPointerOver" Color="{ThemeResource SystemAccentColorDark1}" />
+                            </ResourceDictionary>
+                        </ctwc:SettingsCard.Resources>
+                    </ctwc:SettingsCard>
                     <ctwc:SettingsCard 
                         x:Uid="InitialViewWelcomePageLoadDatafile"
                         Command="{x:Bind ViewModel.InitialLoadCommand}"

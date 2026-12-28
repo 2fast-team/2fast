@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Uno.Sdk">
   <PropertyGroup>
 	<TargetFrameworks>net11.0-android;net11.0-ios;net11.0-desktop</TargetFrameworks>
-	<UnoDisableBindableTypeProvidersGeneration>true</UnoDisableBindableTypeProvidersGeneration>
+	<!--<UnoDisableBindableTypeProvidersGeneration>true</UnoDisableBindableTypeProvidersGeneration>-->
 
 	<OutputType>Exe</OutputType>
 	<UnoSingleProject>true</UnoSingleProject>
@@ -38,8 +38,8 @@
   </PropertyGroup>
 
 	<PropertyGroup>
-		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' ">true</PublishAot>
-		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' ">true</PublishAot>
+		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' and '$(Configuration)' == 'Release' ">true</PublishAot>
+		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release' ">true</PublishAot>
 		<!-- repeat for any other platforms that Native AOT should be enabled on… -->
 	</PropertyGroup>
 
@@ -108,19 +108,19 @@
     <ProjectReference Include="..\..\libs\Project2FA.Core\Project2FA.Core.csproj" />
 	<ProjectReference Include="..\..\libs\WebDAVClientPortable\WebDAVClientPortable.csproj" />
     <ProjectReference Include="..\..\submodules\ZXing.Net.Uno\src\CommunityToolkit.Uno.Camera\CommunityToolkit.Uno.Camera.csproj" />
-    <ProjectReference Include="..\..\UnoLibrary.Controls\UnoLibrary.Controls.csproj" />
   </ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+		<PackageReference Include="CommunityToolkit.Labs.Uno.Controls.MarkdownTextBlock" Version="0.1.261223-build.2808" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Collections" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Extensions" Version="8.3.261208" />
-		<PackageReference Include="CommunityToolkit.WinUI.Triggers" Version="8.3.261208" />
+		<PackageReference Include="CommunityToolkit.Uno.Animations" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Behaviors" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Collections" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Controls.Primitives" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Controls.SettingsControls" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Extensions" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Triggers" Version="9.0.261223-preview1" />
 		<!--<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />-->
 		<!--<PackageReference Include="System.Private.Uri" Version="4.3.2" />
 		<PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />-->
@@ -142,7 +142,7 @@
 
 	<ItemGroup>
 		<UnoIcon Include="..\Project2FA.Shared\Assets\Icons\schluessel.svg" Color="#FF009BC1" ForegroundScale="0.5" />
-		<UnoSplashScreen Include="..\Project2FA.Shared\Assets\Splashcreen\splash_screen.svg" ForegroundScale="0.6" BaseSize="128,128" Color="#FF009BC1" />
+		<UnoSplashScreen Include="..\Project2FA.Shared\Assets\Splashcreen\splash_screen.svg" ForegroundScale="0.6" BaseSize="128,128" BackgroundColor="#FF009BC1" />
 	</ItemGroup>
 
 	<!--<PropertyGroup Condition="'$(Configuration)'=='Release' and '$(System_PullRequest_IsFork)'!='True' and '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' ">

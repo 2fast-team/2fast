@@ -30,7 +30,7 @@ using Microsoft.UI.Xaml;
 using Project2FA.UnoApp;
 using Project2FA.Uno.Views;
 using WinUIWindow = Microsoft.UI.Xaml.Window;
-using Symptum.UI.Markdown;
+using CommunityToolkit.WinUI.Controls;
 #endif
 
 namespace Project2FA.Utils

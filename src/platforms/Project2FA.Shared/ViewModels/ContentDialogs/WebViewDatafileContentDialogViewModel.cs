@@ -59,7 +59,9 @@ namespace Project2FA.ViewModels
             {
                 LoadProperties(result);
             }
-            Title = _createDatafileCase ? Strings.Resources.CreateDatafile : Strings.Resources.LoadDatafile;
+            Title = _createDatafileCase ? 
+                Strings.Resources.WebViewDatafileContentDialogChooseFolder : 
+                Strings.Resources.WebViewDatafileContentDialogChooseFile;
             PrimaryButtonText = _createDatafileCase ? 
                 Strings.Resources.WebViewDatafileContentDialogChooseFolder :
                 Strings.Resources.WebViewDatafileContentDialogChooseFile;

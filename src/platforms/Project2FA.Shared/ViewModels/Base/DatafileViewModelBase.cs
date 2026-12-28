@@ -329,7 +329,7 @@ namespace Project2FA.ViewModels
         {
             if (SecretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress") != string.Empty)
             {
-                ServerAddress = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress");
+                //ServerAddress = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress");
                 WebDAVPassword = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDPassword");
                 Username = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDUsername");
                 //WebDAVLoginRequiered = false;

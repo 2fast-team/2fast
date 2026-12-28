@@ -5,6 +5,7 @@
     xmlns:local="using:Project2FA.Uno.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:Project2FA.Shared.Models"
     xmlns:utu="using:Uno.Toolkit.UI"
     xmlns:strings="using:Project2FA.Strings"
     mc:Ignorable="d"
@@ -62,74 +63,33 @@
         </Border>
 
 
-        <Grid x:Name="MasterGrid" Grid.Row="1">
-            <!--<Grid.Background>
-                <AcrylicBrush 
-                AlwaysUseFallback="False" 
-                TintColor="{ThemeResource ApplicationPageBackgroundThemeBrush}" 
-                TintOpacity="0.8" />
-            </Grid.Background>-->
-            <Border x:Name="DetailFirstShadowPanel" Background="{ThemeResource TranslucentBackgroundMediumBrush}">
-                <!--<Border>
-                    <Border.Background>
-                        <AcrylicBrush 
-                            AlwaysUseFallback="False" 
-                            TintColor="Black" 
-                            TintOpacity="0.8" />
-                    </Border.Background>
-                </Border>-->
-            </Border>
-
-            <ScrollViewer  Margin="0,40,0,0" VerticalScrollBarVisibility="Auto">
-                <RelativePanel Margin="12,0,12,0" HorizontalAlignment="Center">
-                    
-                    <TextBlock 
-                        x:Name="TB_FirstSteps"
-                        RelativePanel.AlignHorizontalCenterWithPanel="True"
-                        Text="~WelcomePageFirstSteps.Text" 
-                        x:Uid="WelcomePageFirstSteps" 
-                        TextWrapping="Wrap" 
-                        HorizontalAlignment="Center" 
-                        FontWeight="Bold" 
-                        FontSize="25" 
-                        FontFamily="Segoe UI" 
-                        Margin="0,0,0,40" 
-                        TextAlignment="Center" />
-                    <TextBlock 
-                        x:Name="TB_IntroText"
-                        Text="~WelcomePageIntro.Text" 
-                        RelativePanel.Below="TB_FirstSteps"
-                        RelativePanel.AlignHorizontalCenterWithPanel="True"
-                        x:Uid="WelcomePageIntro" 
-                        TextWrapping="Wrap" 
-                        HorizontalAlignment="Center" 
-                        FontSize="16" 
-                        Margin="0,0,0,40" 
-                        TextAlignment="Center" />
-                    <StackPanel 
-                        x:Name="SP_FirstStartOptions" 
-                        RelativePanel.AlignHorizontalCenterWithPanel="True"
-                        RelativePanel.Below="TB_IntroText">
-                        <Button 
-                            x:Name="BTN_NewDataFile"
-                            Content="~WelcomePageCreateDatafile.Content" 
-                            x:Uid="WelcomePageCreateDatafile" 
-                            Style="{StaticResource AccentButtonStyle}"
-                            Command="{x:Bind ViewModel.InitialNewCommand}"
-                            Margin="0,0,20,10" />
-                        <Button 
-                            RelativePanel.RightOf="BTN_NewDataFile"
-                            Margin="0,0,20,10" 
-                            Content="~WelcomePageLoadDatafile.Content" 
-                            x:Uid="WelcomePageLoadDatafile"
-                            Command="{x:Bind ViewModel.InitialLoadCommand}" />
-                    </StackPanel>
-
-                </RelativePanel>
-            </ScrollViewer>
+        <Grid 
+            x:Name="MasterGrid"
+            Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <BreadcrumbBar
+                        Grid.Row="0"
+                        x:Name="NavigationBreadcrumbBar"
+                        Margin="28,40,0,0"
+                        ItemsSource="{x:Bind ViewModel.BreadcrumbNavigationList, Mode=OneWay}"
+                        ItemClicked="NavigationBreadcrumbBar_ItemClicked">
+                <BreadcrumbBar.ItemTemplate>
+                    <DataTemplate x:DataType="models:BreadcrumbNavigationModel">
+                        <TextBlock
+                            ToolTipService.ToolTip="{x:Bind Name}"
+                            AutomationProperties.Name="{x:Bind Name}"
+                            FontSize="28"
+                            FontWeight="SemiBold"
+                            Text="{x:Bind Name}" />
+                    </DataTemplate>
+                </BreadcrumbBar.ItemTemplate>
+            </BreadcrumbBar>
+            <Frame
+                Grid.Row="1"
+                x:Name="InitialNavigationFrame"/>
         </Grid>
-        <!--<Grid Grid.Row="1">
-            <Button Content="Navigation" Command="{x:Bind ViewModel.NavigateToCommand}"/>
-        </Grid>-->
     </Grid>
 </Page>

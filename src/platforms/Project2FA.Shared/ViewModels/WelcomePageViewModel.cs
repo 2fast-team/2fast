@@ -72,6 +72,7 @@ namespace Project2FA.ViewModels
                 App.Current.Container.Resolve<IDialogService>(),
                 App.ShellPageInstance.ViewModel.NavigationService,
                 App.Current.Container.Resolve<ISerializationService>(),
+                App.Current.Container.Resolve<ISecretService>(),
                 App.Current.Container.Resolve<ILoggingService>());
 
             LoadFileViewModel = new UseDataFilePageViewModel(
@@ -126,6 +127,7 @@ namespace Project2FA.ViewModels
                     break;
                 }
             }
+            NewFileViewModel.SelectWebDAV = false;
             await InitialNavigationService.NavigateAsync(item.PageType.Name, new NavigationParameters(), new SlideNavigationTransitionInfo() { Effect = SlideNavigationTransitionEffect.FromRight });
         }
 
@@ -170,11 +172,13 @@ namespace Project2FA.ViewModels
 
         private async Task SelectNewWebDAVCommandTask()
         {
+            NewFileViewModel.SelectWebDAV = true;
             await NavigateForward(Strings.Resources.WelcomePageBreadcrumbNewWebDAV, typeof(CreateNewWebDAVViewWelcomePage));
         }
 
         private async Task SelectLoadWebDAVCommandTask()
         {
+            NewFileViewModel.SelectWebDAV = true;
             await NavigateForward(Strings.Resources.WelcomePageBreadcrumbLoadWebDAV, typeof(LoadWebDAVViewWelcomePage));
         }
 

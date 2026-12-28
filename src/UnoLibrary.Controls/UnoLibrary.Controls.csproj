@@ -38,8 +38,8 @@
 
   <ItemGroup>
     <PackageReference Include="ColorCode.Core" Version="2.0.15" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
-    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageReference Include="CommunityToolkit.Uno.Controls.Primitives" Version="9.0.261223-preview1" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.2" />
     <PackageReference Include="Markdig" Version="1.8.0" />
     <PackageReference Include="Roman-Numerals" Version="2.1.0" />
   </ItemGroup>

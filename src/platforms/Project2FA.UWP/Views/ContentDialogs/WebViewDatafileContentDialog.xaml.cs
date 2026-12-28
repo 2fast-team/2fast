@@ -4,6 +4,9 @@ using WebDAVClient.Types;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+using WinRT;
+#endif
 
 namespace Project2FA.UWP.Views
 {
@@ -15,21 +18,38 @@ namespace Project2FA.UWP.Views
         {
             this.InitializeComponent();
         }
-
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+#endif
         private void WebDAVItemTemplate_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
         {
             if ((e.OriginalSource as FrameworkElement).DataContext is ResourceInfoModel resourceInfo)
             {
-                if (resourceInfo.IsDirectory)
-                {
-                    ViewModel.Directory.PathStack.Add(new PathInfoModel
-                    {
-                        ResourceInfo = resourceInfo,
-                        PathIndex = ViewModel.Directory.GetPathDepth + 1
-                    });
-                    ViewModel.Directory.SelectedPathIndex = ViewModel.Directory.GetPathDepth;
-                }
+                NavigateToDirectory(resourceInfo);
             }
+        }
+
+        private void WebDAVFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is ResourceInfoModel resourceInfo)
+            {
+                NavigateToDirectory(resourceInfo);
+            }
+        }
+
+        private void NavigateToDirectory(ResourceInfoModel resourceInfo)
+        {
+            if (!resourceInfo.IsDirectory)
+            {
+                return;
+            }
+
+            ViewModel.Directory.PathStack.Add(new PathInfoModel
+            {
+                ResourceInfo = resourceInfo,
+                PathIndex = ViewModel.Directory.GetPathDepth + 1
+            });
+            ViewModel.Directory.SelectedPathIndex = ViewModel.Directory.GetPathDepth;
         }
 
         private void ContentDialog_SecondaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)

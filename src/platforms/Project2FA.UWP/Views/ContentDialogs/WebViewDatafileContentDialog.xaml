@@ -8,6 +8,8 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:strings="using:Project2FA.Strings"
     xmlns:lottie="using:CommunityToolkit.WinUI.Lottie"
+    xmlns:wctc="using:CommunityToolkit.WinUI.Controls"
+    xmlns:unocontrols="using:Project2FA.Controls"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
     Height="{StaticResource ContentDialogMaxHeight}"
@@ -74,7 +76,69 @@
                             Text="{x:Bind LastModified, Converter={StaticResource DateTimeToStringConverter}, Mode=OneWay}"
                             Foreground="{StaticResource SystemControlForegroundChromeDisabledLowBrush}"/>
                     </StackPanel>
+                    <Button 
+                        Grid.RowSpan="2"
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Click="WebDAVFolderButton_Click"
+                        x:Uid="WebDAVFolderNavigateButton"
+                        Style="{StaticResource TransparentButtonStyle}"
+                        Visibility="{x:Bind IsDirectory,Mode=OneWay}">
+                        <Button.Content>
+                            <FontIcon 
+                                FontSize="16"
+                                FontFamily="Segoe Fluent Icons" 
+                                Glyph="&#xE72A;" />
+                        </Button.Content>
+                    </Button>
                 </Grid>
+            </DataTemplate>
+
+            <DataTemplate x:Name="ShimmerTemplate">
+                <UserControl
+                    x:Name="Root" 
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" >
+                    <Grid 
+                        HorizontalAlignment="Stretch"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                    Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" MinHeight="32"/>
+                            <RowDefinition Height="Auto" MinHeight="32"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="64"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <unocontrols:Shimmer 
+                        Height="36"
+                        Width="36"
+                        CornerRadius="96"
+                        Margin="15,10,20,0"
+                        Grid.Column="1"
+                        Grid.Row="0"
+                        Grid.RowSpan="2">
+                        </unocontrols:Shimmer>
+
+                        <unocontrols:Shimmer
+                        Grid.Row="0" 
+                        Grid.Column="1"
+                        VerticalAlignment="Bottom"/>
+
+                        <StackPanel 
+                        Grid.Row="1" 
+                        Grid.Column="1"
+                        Orientation="Horizontal">
+                            <unocontrols:Shimmer Width="120" Margin="0,0,0,8"  />
+                            <unocontrols:Shimmer Width="120"  />
+                        </StackPanel>
+                    </Grid>
+                </UserControl>
             </DataTemplate>
 
             <Style x:Key="WebDAVListViewItemStyle" TargetType="ListViewItem">
@@ -146,29 +210,36 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid>
-            <Image 
+            <!--<Image 
                 MaxHeight="120"
                 Source="{x:Bind ViewModel.WebDAVServerBackgroundUrl, Mode=OneWay}"
-                Stretch="UniformToFill"/>
+                Stretch="UniformToFill"/>-->
             <TextBlock
                 FontSize="28"
                 Text="{x:Bind ViewModel.WebDAVProductName, Mode=OneWay}" 
                 HorizontalAlignment="Center" 
                 VerticalAlignment="Center"/>
         </Grid>
-        <StackPanel 
-            Orientation="Horizontal" 
+        <Grid 
             Grid.Row="1"
             Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <Button
+
+            <StackPanel Orientation="Horizontal">
+                <Button
                 Command="{x:Bind ViewModel.WebDAVBackCommand}"
                 IsEnabled="{x:Bind ViewModel.Directory.IsBackPossible, Mode=OneWay}"
                 Style="{StaticResource NavigationBackButtonNormalStyle}"/>
+                <AppBarSeparator/>
+            </StackPanel>
             <muxc:BreadcrumbBar 
                 x:Name="BB_PathItems"
-                Margin="0,0,0,4"
-                MaxWidth="400"
+                Margin="8,0,0,4"
+                Grid.Column="1"
                 ItemsSource="{x:Bind ViewModel.Directory.PathStack, Mode=OneWay}"
                 ItemClicked="BreadcrumbBar_ItemClicked"
                 VerticalAlignment="Center">
@@ -178,7 +249,7 @@
                     </DataTemplate>
                 </muxc:BreadcrumbBar.ItemTemplate>
             </muxc:BreadcrumbBar>
-        </StackPanel>
+        </Grid>
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto"/>
@@ -193,6 +264,27 @@
                 ItemContainerStyle="{StaticResource WebDAVListViewItemStyle}"
                 ItemsSource="{x:Bind ViewModel.Directory.FilesAndFolders,Mode=OneWay}"
                 ItemTemplate="{StaticResource WebDAVItemTemplate}">
+            </ListView>
+            <ListView
+                Grid.Row="1"
+                Visibility="{x:Bind ViewModel.Directory.IsLoading, Mode=OneWay, Converter={StaticResource VisibleWhenTrueConverter}}"
+                ItemContainerStyle="{StaticResource WebDAVListViewItemStyle}"
+                ItemTemplate="{StaticResource ShimmerTemplate}">
+                <!--<ListView.ItemContainerStyle>
+                    <Setter Property="animations:Implicit.Animations" Value="{StaticResource ImplicitOffset}"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="2,16,20,0"/>
+                </ListView.ItemContainerStyle>-->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <wctc:WrapPanel 
+                        Orientation="Horizontal" 
+                        HorizontalAlignment="Stretch"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <Grid></Grid>
+                <Grid></Grid>
+                <Grid></Grid>
             </ListView>
             <StackPanel 
                 Grid.Row="2" 

@@ -19,7 +19,7 @@
 	<CsWinRTIncludes>Microsoft.Services.Store.Engagement</CsWinRTIncludes>
 	<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
 	<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-	<PackageCertificateThumbprint>35D754E8113EFF01266CE1A79DD7837E1C6F399F</PackageCertificateThumbprint>
+	<PackageCertificateThumbprint>D3B673C33B2F2EE48B9BC30BE56519425CBDB336</PackageCertificateThumbprint>
 	<AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
 	  <!-- Needed until the Windows SDK projection package with CsWinRT 3.0 support is available in the .NET SDK. 28000 -->
 	<WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>
@@ -62,7 +62,7 @@
   </ItemGroup>
 	<ItemGroup>
 	  <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-	  <PackageReference Include="CommunityToolkit.Uwp.Controls.Segmented" Version="8.3.261208" />
+	  <PackageReference Include="CommunityToolkit.Uwp.Controls.Segmented" Version="9.0.261223-preview1" />
 	  <PackageReference Include="ComputeSharp.D2D1.Uwp" Version="3.2.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101">
 		  <PrivateAssets>all</PrivateAssets>
@@ -77,31 +77,31 @@
 			<Version>0.1.250828-build.2223</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Animations">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Behaviors">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Collections">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Controls.Primitives">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Controls.SettingsControls">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Extensions">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Lottie">
 			<Version>8.2.250604</Version>
 		</PackageReference>
 		<PackageReference Include="CommunityToolkit.Uwp.Media">
-			<Version>8.3.261208</Version>
+			<Version>9.0.261223-preview1</Version>
 		</PackageReference>
 		<PackageReference Include="HtmlAgilityPack">
-			<Version>1.13.1</Version>
+			<Version>1.13.2</Version>
 		</PackageReference>
 		<PackageReference Include="Markdig">
 			<Version>1.8.0</Version>
@@ -115,10 +115,10 @@
 			<Version>2.8.7</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Web.WebView2">
-			<Version>1.0.4402.50</Version>
+			<Version>1.0.4443.33</Version>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Xaml.Behaviors.Uwp.Managed">
-			<Version>3.0.1</Version>
+			<Version>3.1.0-preview2</Version>
 		</PackageReference>
 		<PackageReference Include="QRCoder">
 			<Version>1.10.0</Version>

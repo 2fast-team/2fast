@@ -434,6 +434,14 @@ namespace Project2FA.UnoApp
             container.RegisterDialog<EditAccountContentDialog, EditAccountContentDialogViewModel>();
             container.RegisterDialog<AddAccountContentDialog, AddAccountContentDialogViewModel>();
 #endif
+            // embedded pages and view-models
+            container.RegisterForNavigationAotSafe<InitialViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<SelectNewViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<CreateNewLocalViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<CreateNewWebDAVViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<LoadLocalViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<LoadWebDAVViewWelcomePage, WelcomePageViewModel>();
+            container.RegisterForNavigationAotSafe<SelectLoadViewWelcomePage, WelcomePageViewModel>();
 
             //contentdialogs and view-models
             container.RegisterDialog<AddAccountContentDialog, AddAccountContentDialogViewModel>();

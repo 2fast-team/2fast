@@ -36,18 +36,12 @@ namespace Project2FA.UWP.Views
             await ViewModel.ShowInitialView();
         }
 
-        private void InitialNavigationFrame_Navigated(object sender, Windows.UI.Xaml.Navigation.NavigationEventArgs e)
-        {
-
-        }
-
         private async void NavigationBreadcrumbBar_ItemClicked(Microsoft.UI.Xaml.Controls.BreadcrumbBar sender, Microsoft.UI.Xaml.Controls.BreadcrumbBarItemClickedEventArgs args)
         {
             if (args.Item is BreadcrumbNavigationModel item)
             {
                 await ViewModel.NavigateBackToBreadcrumbItem(item);
             }
-
         }
     }
 }

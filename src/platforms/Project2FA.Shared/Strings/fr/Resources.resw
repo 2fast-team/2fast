@@ -1545,4 +1545,31 @@ L'application prend en charge une configuration MDM pour une gestion centralisé
   <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
     <value>Importer des comptes</value>
   </data>
+  <data name="BTN_WebDAVCheckServerAddress.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVServerAddress.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVModernLogin.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVLegacyLogin.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVLoginInfo.Text" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVFlowCreateLogin.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVFlowLoadLogin.Content" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVFolderNavigateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value />
+  </data>
+  <data name="WebDAVFlowCreateLoginDescription.Text" xml:space="preserve">
+    <value />
+  </data>
 </root>

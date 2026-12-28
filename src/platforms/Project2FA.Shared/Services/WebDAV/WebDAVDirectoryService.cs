@@ -220,7 +220,7 @@ namespace Project2FA.Services.WebDAV
 
                     if (!_createDatafile)
                     {
-                        if (item.Name.Contains(".2fa"))
+                        if (item.Name.EndsWith(".2fa"))
                         {
                             FilesAndFolders.Add(new WebDAVFileOrFolderModel(item));
                         }
@@ -234,7 +234,7 @@ namespace Project2FA.Services.WebDAV
                         {
                             if (!_createDatafile)
                             {
-                                if (item.Name.Contains(".2fa"))
+                                if (item.Name.EndsWith(".2fa"))
                                 {
                                     FilesAndFolders.Add(new WebDAVFileOrFolderModel(item));
                                 }

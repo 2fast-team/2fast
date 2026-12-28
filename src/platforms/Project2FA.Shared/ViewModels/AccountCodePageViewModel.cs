@@ -40,7 +40,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Data;
 using WinUIWindow = Microsoft.UI.Xaml.Window;
-using Symptum.UI.Markdown;
+using CommunityToolkit.WinUI.Controls;
 #endif
 
 namespace Project2FA.ViewModels

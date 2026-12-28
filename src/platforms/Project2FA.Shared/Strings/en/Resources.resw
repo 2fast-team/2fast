@@ -1541,6 +1541,33 @@ The application supports an MDM configuration for centralised management of the 
   <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
     <value>Import accounts</value>
   </data>
+  <data name="BTN_WebDAVCheckServerAddress.Content" xml:space="preserve">
+    <value>Check the server address</value>
+  </data>
+  <data name="WebDAVServerAddress.Header" xml:space="preserve">
+    <value>Server address</value>
+  </data>
+  <data name="WebDAVModernLogin.Content" xml:space="preserve">
+    <value>Modern english</value>
+  </data>
+  <data name="WebDAVLegacyLogin.Content" xml:space="preserve">
+    <value>Traditional login</value>
+  </data>
+  <data name="WebDAVLoginInfo.Text" xml:space="preserve">
+    <value>Please enter the server or service address where the WebDAV login should take place.</value>
+  </data>
+  <data name="WebDAVFlowCreateLogin.Content" xml:space="preserve">
+    <value>Login and select a folder</value>
+  </data>
+  <data name="WebDAVFlowLoadLogin.Content" xml:space="preserve">
+    <value>Login and select a file</value>
+  </data>
+  <data name="WebDAVFolderNavigateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Go to</value>
+  </data>
+  <data name="WebDAVFlowCreateLoginDescription.Text" xml:space="preserve">
+    <value>With the modern login process, you log in to Nextcloud/ownCloud using your standard browser or the embedded browser. After that, you must select the folder where you want to create the data file.</value>
+  </data>
   <data name="WebDAVAuthServerAddressEmpty" xml:space="preserve">
     <value>Please enter the server address first.</value>
   </data>
@@ -1570,9 +1597,6 @@ The application supports an MDM configuration for centralised management of the 
   </data>
   <data name="WebDAVAuthWaiting" xml:space="preserve">
     <value>Waiting for login in browser\u2026</value>
-  </data>
-  <data name="WebDAVAuthSuccess" xml:space="preserve">
-    <value>Login successful!</value>
   </data>
   <data name="WebDAVAuthServerAddress" xml:space="preserve">
     <value>Server address</value>

@@ -15,7 +15,7 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <Grid Name="RootGrid">
+    <Grid Name="CreateNewLocalGrid">
         <ScrollViewer Margin="0,40,0,0" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="12,0,12,0">
                 <TextBlock
@@ -87,10 +87,10 @@
                     Header="~PasswordRepeat.Header" 
                     InputScope="Password" 
                     Password="{x:Bind ViewModel.NewFileViewModel.PasswordRepeat,Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                    Margin="0,5,0,12">
-                </PasswordBox>
+                    Margin="0,5,0,12"/>
 
-                
+
+
 
                 <Border 
                     Margin="0,12" 

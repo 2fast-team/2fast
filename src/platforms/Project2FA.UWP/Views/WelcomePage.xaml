@@ -104,29 +104,31 @@
                     </Border>
                 </Border>
 
-                <Grid x:Name="MasterGrid" >
-                    <StackPanel>
-                        <muxc:BreadcrumbBar  
-                            x:Name="NavigationBreadcrumbBar"
-                            Margin="28,40,0,0"
-                            ItemsSource="{x:Bind ViewModel.BreadcrumbNavigationList, Mode=OneWay}" 
-                            ItemClicked="NavigationBreadcrumbBar_ItemClicked">
-                            <muxc:BreadcrumbBar.ItemTemplate>
-                                <DataTemplate x:DataType="models:BreadcrumbNavigationModel">
-                                    <TextBlock 
-                                        ToolTipService.ToolTip="{x:Bind Name}"
-                                        AutomationProperties.Name="{x:Bind Name}"
-                                        FontSize="28"
-                                        FontWeight="SemiBold" 
-                                        Text="{x:Bind Name}" />
-                                </DataTemplate>
-                            </muxc:BreadcrumbBar.ItemTemplate>
-                        </muxc:BreadcrumbBar>
-                        <Frame 
-                            x:Name="InitialNavigationFrame" 
-                            Navigated="InitialNavigationFrame_Navigated"/>
-                    </StackPanel>
-
+                <Grid x:Name="MasterGrid">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <muxc:BreadcrumbBar
+                        Grid.Row="0"
+                        x:Name="NavigationBreadcrumbBar"
+                        Margin="28,40,0,0"
+                        ItemsSource="{x:Bind ViewModel.BreadcrumbNavigationList, Mode=OneWay}"
+                        ItemClicked="NavigationBreadcrumbBar_ItemClicked">
+                        <muxc:BreadcrumbBar.ItemTemplate>
+                            <DataTemplate x:DataType="models:BreadcrumbNavigationModel">
+                                <TextBlock
+                                    ToolTipService.ToolTip="{x:Bind Name}"
+                                    AutomationProperties.Name="{x:Bind Name}"
+                                    FontSize="28"
+                                    FontWeight="SemiBold"
+                                    Text="{x:Bind Name}" />
+                            </DataTemplate>
+                        </muxc:BreadcrumbBar.ItemTemplate>
+                    </muxc:BreadcrumbBar>
+                    <Frame
+                        Grid.Row="1"
+                        x:Name="InitialNavigationFrame" />
                 </Grid>
             </Grid>
         </Border>

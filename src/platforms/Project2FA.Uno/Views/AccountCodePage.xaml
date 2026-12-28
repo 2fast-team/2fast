@@ -715,13 +715,7 @@ Placement="Bottom">
                     Style="{StaticResource ShellHeaderTitleTextBlockStyle}"
                     Margin="0,0,0,12"/>
             </utu:NavigationBar.Content>
-           
-            <utu:NavigationBar.MainCommand>
-                <AppBarButton 
-                    Content="#Back" 
-                    Visibility="Collapsed"
-                    Foreground="{ThemeResource  SystemAccentColor}" />
-            </utu:NavigationBar.MainCommand>
+
             <utu:NavigationBar.PrimaryCommands>
                 <AppBarButton>
                     <AppBarButton.Icon>

@@ -125,8 +125,6 @@ namespace Project2FA.UWP
             container.RegisterForNavigationAotSafe<WelcomePage, WelcomePageViewModel>();
             container.RegisterForNavigationAotSafe<SettingPage, SettingPageViewModel>();
             container.RegisterForNavigationAotSafe<BlankPage, BlankPageViewModel>();
-            container.RegisterForNavigation<UseDataFilePage, UseDataFilePageViewModel>();
-            container.RegisterForNavigationAotSafe<NewDataFilePage, NewDataFilePageViewModel>();
             container.RegisterForNavigationAotSafe<TutorialPage, TutorialPageViewModel>();
 
             // embedded pages and view-models

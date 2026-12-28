@@ -1,20 +1,13 @@
-﻿using Project2FA.Controls;
+﻿using Microsoft.UI.Xaml.Controls;
 using Project2FA.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
 using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
-using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Navigation;
+
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+using WinRT;
+#endif
 
 namespace Project2FA.UWP.Views
 {
@@ -33,19 +26,22 @@ namespace Project2FA.UWP.Views
             BTN_SetFolder.Focus(FocusState.Programmatic);
         }
 
+#if WINDOWS_UWP && NET10_0_OR_GREATER
+        [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+#endif
         private void HLBTN_PasswordInfo(object sender, RoutedEventArgs e)
         {
-            AutoCloseTeachingTip teachingTip = new AutoCloseTeachingTip
+            TeachingTip teachingTip = new TeachingTip
             {
                 Target = sender as FrameworkElement,
                 Title = Strings.Resources.NewDatafilePasswordInfoTitle,
                 Subtitle = Strings.Resources.NewDatafilePasswordInfo,
-                AutoCloseInterval = 8000,
+                
                 IsLightDismissEnabled = true,
                 BorderBrush = new SolidColorBrush((Color)App.Current.Resources["SystemAccentColor"]),
                 IsOpen = true,
             };
-            RootGrid.Children.Add(teachingTip);
+            CreateNewLocalGrid.Children.Add(teachingTip);
         }
     }
 }

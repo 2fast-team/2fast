@@ -68,7 +68,7 @@ public sealed partial class AccountCodePage : Page
         App.ShellPageInstance.ViewModel.TabBarIsVisible = true;
         if (e.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back)
         {
-            ViewModel.Initialize(new NavigationParameters());
+            //ViewModel.Initialize(new NavigationParameters());
 
             //set current index for TabBar on smartphones
 #if __ANDROID__ || __IOS__

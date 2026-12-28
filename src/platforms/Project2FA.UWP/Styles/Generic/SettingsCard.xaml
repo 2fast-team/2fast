@@ -8,21 +8,8 @@
 
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
-            <Thickness x:Key="SettingsCardBorderThickness">1</Thickness>
-            <Thickness x:Key="SettingsCardPadding">16,16,16,16</Thickness>
-            <x:Double x:Key="SettingsCardMinWidth">148</x:Double>
-            <x:Double x:Key="SettingsCardMinHeight">68</x:Double>
-            <x:Double x:Key="SettingsCardDescriptionFontSize">12</x:Double>
-            <x:Double x:Key="SettingsCardHeaderIconMaxSize">20</x:Double>
-            <x:Double x:Key="SettingsCardLeftIndention">0</x:Double>
-            <x:Double x:Key="SettingsCardContentMinWidth">120</x:Double>
-            <Thickness x:Key="SettingsCardHeaderIconMargin">2,0,20,0</Thickness>
-            <Thickness x:Key="SettingsCardActionIconMargin">14,0,0,0</Thickness>
-            <x:Double x:Key="SettingsCardActionIconMaxSize">13</x:Double>
-            <x:Double x:Key="SettingsCardVerticalHeaderContentSpacing">8</x:Double>
-            <x:Double x:Key="SettingsCardWrapThreshold">476</x:Double>
-            <x:Double x:Key="SettingsCardWrapNoIconThreshold">286</x:Double>
-            <SolidColorBrush x:Name="SettingsCardBackground" Color="#32312F"/>
+            <StaticResource x:Key="SettingsCardBackground"
+                            ResourceKey="CardBackgroundFillColorDefaultBrush" />
             <StaticResource x:Key="SettingsCardBackgroundPointerOver"
                             ResourceKey="ControlFillColorSecondaryBrush" />
             <StaticResource x:Key="SettingsCardBackgroundPressed"
@@ -39,7 +26,8 @@
             <StaticResource x:Key="SettingsCardForegroundDisabled"
                             ResourceKey="TextFillColorDisabledBrush" />
 
-            <SolidColorBrush x:Name="SettingsCardBorderBrush" Color="#474644"/>
+            <StaticResource x:Key="SettingsCardBorderBrush"
+                            ResourceKey="CardStrokeColorDefaultBrush" />
             <StaticResource x:Key="SettingsCardBorderBrushPointerOver"
                             ResourceKey="ControlElevationBorderBrush" />
             <StaticResource x:Key="SettingsCardBorderBrushPressed"
@@ -49,20 +37,6 @@
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
-            <Thickness x:Key="SettingsCardBorderThickness">1</Thickness>
-            <Thickness x:Key="SettingsCardPadding">16,16,16,16</Thickness>
-            <x:Double x:Key="SettingsCardMinWidth">148</x:Double>
-            <x:Double x:Key="SettingsCardMinHeight">68</x:Double>
-            <x:Double x:Key="SettingsCardDescriptionFontSize">12</x:Double>
-            <x:Double x:Key="SettingsCardHeaderIconMaxSize">20</x:Double>
-            <x:Double x:Key="SettingsCardLeftIndention">0</x:Double>
-            <x:Double x:Key="SettingsCardContentMinWidth">120</x:Double>
-            <Thickness x:Key="SettingsCardHeaderIconMargin">2,0,20,0</Thickness>
-            <Thickness x:Key="SettingsCardActionIconMargin">14,0,0,0</Thickness>
-            <x:Double x:Key="SettingsCardActionIconMaxSize">13</x:Double>
-            <x:Double x:Key="SettingsCardVerticalHeaderContentSpacing">8</x:Double>
-            <x:Double x:Key="SettingsCardWrapThreshold">476</x:Double>
-            <x:Double x:Key="SettingsCardWrapNoIconThreshold">286</x:Double>
             <StaticResource x:Key="SettingsCardBackground"
                             ResourceKey="CardBackgroundFillColorDefaultBrush" />
             <StaticResource x:Key="SettingsCardBackgroundPointerOver"
@@ -92,20 +66,6 @@
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="HighContrast">
-            <Thickness x:Key="SettingsCardBorderThickness">1</Thickness>
-            <Thickness x:Key="SettingsCardPadding">16,16,16,16</Thickness>
-            <x:Double x:Key="SettingsCardMinWidth">148</x:Double>
-            <x:Double x:Key="SettingsCardMinHeight">68</x:Double>
-            <x:Double x:Key="SettingsCardDescriptionFontSize">12</x:Double>
-            <x:Double x:Key="SettingsCardHeaderIconMaxSize">20</x:Double>
-            <x:Double x:Key="SettingsCardLeftIndention">0</x:Double>
-            <x:Double x:Key="SettingsCardContentMinWidth">120</x:Double>
-            <Thickness x:Key="SettingsCardHeaderIconMargin">2,0,20,0</Thickness>
-            <Thickness x:Key="SettingsCardActionIconMargin">14,0,0,0</Thickness>
-            <x:Double x:Key="SettingsCardActionIconMaxSize">13</x:Double>
-            <x:Double x:Key="SettingsCardVerticalHeaderContentSpacing">8</x:Double>
-            <x:Double x:Key="SettingsCardWrapThreshold">476</x:Double>
-            <x:Double x:Key="SettingsCardWrapNoIconThreshold">286</x:Double>
             <StaticResource x:Key="SettingsCardBackground"
                             ResourceKey="SystemColorButtonFaceColorBrush" />
             <StaticResource x:Key="SettingsCardBackgroundPointerOver"
@@ -135,7 +95,21 @@
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>
-
+    <Thickness x:Key="SettingsCardBorderThickness">1</Thickness>
+    <Thickness x:Key="SettingsCardPadding">16,16,16,16</Thickness>
+    <x:Double x:Key="SettingsCardMinWidth">148</x:Double>
+    <x:Double x:Key="SettingsCardMinHeight">68</x:Double>
+    <x:Double x:Key="SettingsCardDescriptionFontSize">12</x:Double>
+    <x:Double x:Key="SettingsCardHeaderIconMaxSize">20</x:Double>
+    <x:Double x:Key="SettingsCardLeftIndention">0</x:Double>
+    <x:Double x:Key="SettingsCardContentMinWidth">120</x:Double>
+    <Thickness x:Key="SettingsCardHeaderIconMargin">2,0,20,0</Thickness>
+    <Thickness x:Key="SettingsCardActionIconMargin">14,0,0,0</Thickness>
+    <x:Double x:Key="SettingsCardActionIconMaxSize">13</x:Double>
+    <x:Double x:Key="SettingsCardVerticalHeaderContentSpacing">8</x:Double>
+    <x:Double x:Key="SettingsCardWrapThreshold">476</x:Double>
+    <x:Double x:Key="SettingsCardWrapNoIconThreshold">286</x:Double>
+    <x:Double x:Key="SettingsCardBitmapIconDisabledOpacity">0.4</x:Double>
 
     <Style BasedOn="{StaticResource DefaultSettingsCardStyle}"
            TargetType="local:SettingsCard" />
@@ -215,9 +189,9 @@
                               BorderBrush="{TemplateBinding BorderBrush}"
                               BorderThickness="{TemplateBinding BorderThickness}"
                               CornerRadius="{TemplateBinding CornerRadius}">
-                            <win:Grid.BackgroundTransition>
-                                <win:BrushTransition Duration="0:0:0.083" />
-                            </win:Grid.BackgroundTransition>
+                            <Grid.BackgroundTransition>
+                                <BrushTransition Duration="0:0:0.083" />
+                            </Grid.BackgroundTransition>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
@@ -321,6 +295,16 @@
                                     </VisualState>
                                 </VisualStateGroup>
 
+                                <!--  These states are only relevant if a BitmapIcon is used as HeaderIcon or ActionIcon.  -->
+                                <VisualStateGroup x:Name="BitmapHeaderIconStates">
+                                    <VisualState x:Name="BitmapHeaderIconEnabled" />
+                                    <VisualState x:Name="BitmapHeaderIconDisabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="PART_HeaderIconPresenterHolder.Opacity" Value="{StaticResource SettingsCardBitmapIconDisabledOpacity}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+
                                 <VisualStateGroup x:Name="ContentAlignmentStates">
                                     <!--  Default  -->
                                     <VisualState x:Name="Right" />
@@ -417,9 +401,9 @@
                                      MaxHeight="{ThemeResource SettingsCardHeaderIconMaxSize}"
                                      Margin="{ThemeResource SettingsCardHeaderIconMargin}">
                                 <ContentPresenter x:Name="PART_HeaderIconPresenter"
-                                                  win:AutomationProperties.AccessibilityView="Raw"
-                                                  win:HighContrastAdjustment="None"
-                                                  Content="{TemplateBinding HeaderIcon}" />
+                                                  AutomationProperties.AccessibilityView="Raw"
+                                                  Content="{TemplateBinding HeaderIcon}"
+                                                  HighContrastAdjustment="None" />
                             </Viewbox>
 
                             <StackPanel x:Name="HeaderPanel"
@@ -430,8 +414,8 @@
                                 <ContentPresenter x:Name="PART_HeaderPresenter"
                                                   Grid.Column="1"
                                                   HorizontalAlignment="Left"
-                                                  win:HighContrastAdjustment="None"
                                                   Content="{TemplateBinding Header}"
+                                                  HighContrastAdjustment="None"
                                                   TextWrapping="Wrap" />
 
                                 <ContentPresenter x:Name="PART_DescriptionPresenter"
@@ -480,13 +464,13 @@
                                      Margin="{ThemeResource SettingsCardActionIconMargin}"
                                      HorizontalAlignment="Center"
                                      VerticalAlignment="Center"
-                                     win:HighContrastAdjustment="None"
+                                     HighContrastAdjustment="None"
                                      Visibility="Collapsed">
                                 <ContentPresenter x:Name="PART_ActionIconPresenter"
-                                                  win:AutomationProperties.AccessibilityView="Raw"
-                                                  win:HighContrastAdjustment="None"
+                                                  AutomationProperties.AccessibilityView="Raw"
                                                   Content="{TemplateBinding ActionIcon}"
                                                   FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                                  HighContrastAdjustment="None"
                                                   ToolTipService.ToolTip="{TemplateBinding ActionIconToolTip}" />
                             </Viewbox>
                         </Grid>
@@ -990,8 +974,8 @@
                                               Grid.Row="0"
                                               Margin="{ThemeResource ToggleSwitchTopHeaderMargin}"
                                               VerticalAlignment="Top"
-                                              win:AutomationProperties.AccessibilityView="Raw"
                                               x:DeferLoadStrategy="Lazy"
+                                              AutomationProperties.AccessibilityView="Raw"
                                               Content="{TemplateBinding Header}"
                                               ContentTemplate="{TemplateBinding HeaderTemplate}"
                                               Foreground="{ThemeResource ToggleSwitchHeaderForeground}"
@@ -1017,7 +1001,7 @@
                                                   Grid.RowSpan="3"
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                  win:AutomationProperties.AccessibilityView="Raw"
+                                                  AutomationProperties.AccessibilityView="Raw"
                                                   Content="{TemplateBinding OffContent}"
                                                   ContentTemplate="{TemplateBinding OffContentTemplate}"
                                                   Foreground="{TemplateBinding Foreground}"
@@ -1027,7 +1011,7 @@
                                                   Grid.RowSpan="3"
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                  win:AutomationProperties.AccessibilityView="Raw"
+                                                  AutomationProperties.AccessibilityView="Raw"
                                                   Content="{TemplateBinding OnContent}"
                                                   ContentTemplate="{TemplateBinding OnContentTemplate}"
                                                   Foreground="{TemplateBinding Foreground}"
@@ -1095,7 +1079,7 @@
                                 <Thumb x:Name="SwitchThumb"
                                        Grid.RowSpan="3"
                                        Grid.ColumnSpan="3"
-                                       win:AutomationProperties.AccessibilityView="Raw">
+                                       AutomationProperties.AccessibilityView="Raw">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
                                             <Rectangle Fill="Transparent" />

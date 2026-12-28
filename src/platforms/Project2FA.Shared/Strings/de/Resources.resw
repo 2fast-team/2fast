@@ -1539,4 +1539,43 @@ Für die zentrale Verwaltung der Anwendung im Unternehmen unterstützt die Anwen
   <data name="AccoundCodePageImportEntry.ToolTipService.ToolTip" xml:space="preserve">
     <value>Konten importieren</value>
   </data>
+  <data name="BTN_WebDAVCheckServerAddress.Content" xml:space="preserve">
+    <value>Serveradresse prüfen</value>
+  </data>
+  <data name="WebDAVServerAddress.Header" xml:space="preserve">
+    <value>Serveradresse</value>
+  </data>
+  <data name="WebDAVModernLogin.Content" xml:space="preserve">
+    <value>Moderne Anmeldung</value>
+  </data>
+  <data name="WebDAVLegacyLogin.Content" xml:space="preserve">
+    <value>Klassische Anmeldung</value>
+  </data>
+  <data name="WebDAVLoginInfo.Text" xml:space="preserve">
+    <value>Bitte geben Sie die Server bzw. Dienstadresse an, bei dem die WebDAV-Anmeldung erfolgen soll. </value>
+  </data>
+  <data name="WebDAVFlowCreateLogin.Content" xml:space="preserve">
+    <value>Anmeldung und Ordner wählen</value>
+  </data>
+  <data name="WebDAVFlowLoadLogin.Content" xml:space="preserve">
+    <value>Anmeldung und Datei wählen</value>
+  </data>
+  <data name="WebDAVFolderNavigateButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Gehe zu</value>
+  </data>
+  <data name="WebDAVFlowCreateLoginDescription.Text" xml:space="preserve">
+    <value>Mit der modernen Anmeldung wird über den Standard-Browser oder den eingebetteten Browser die Anmeldung an Nextcloud/ownCloud vorgenommen. Hiernach muss der Ordner ausgewählt werden, indem die Datendatei erstellt werden soll.</value>
+  </data>
+  <data name="WebDAVAuthWaiting" xml:space="preserve">
+    <value>Warten auf die Anmeldung im Browser\u2026</value>
+  </data>
+  <data name="WebDAVAuthTitle" xml:space="preserve">
+    <value>Anmeldung</value>
+  </data>
+  <data name="WebDAVAuthWaitingText.Text" xml:space="preserve">
+    <value>Warten auf die Anmeldung im Browser...</value>
+  </data>
+  <data name="WebDAVAuthSuccessText.Text" xml:space="preserve">
+    <value>Anmeldung erfolgreich!</value>
+  </data>
 </root>

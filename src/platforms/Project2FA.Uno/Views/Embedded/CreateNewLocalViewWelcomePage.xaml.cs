@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Project2FA.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,15 +14,11 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 
-// The Blank Page item template is documented at https://go.microsoft.com/fwlink/?LinkId=234238
-
 namespace Project2FA.Uno.Views
 {
-    /// <summary>
-    /// An empty page that can be used on its own or navigated to within a Frame.
-    /// </summary>
     public sealed partial class CreateNewLocalViewWelcomePage : Page
     {
+        public WelcomePageViewModel ViewModel => DataContext as WelcomePageViewModel;
         public CreateNewLocalViewWelcomePage()
         {
             this.InitializeComponent();

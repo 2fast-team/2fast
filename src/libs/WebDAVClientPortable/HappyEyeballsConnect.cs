@@ -72,6 +72,13 @@ namespace WebDAVClient
             _ = Task.WhenAll(attempts).ContinueWith(
                 completed =>
                 {
+                    Task<Stream> successfulAttempt = attempts.FirstOrDefault(attempt => attempt.Status == TaskStatus.RanToCompletion);
+                    if (successfulAttempt != null)
+                    {
+                        winner.TrySetResult(successfulAttempt.Result);
+                        return;
+                    }
+
                     Exception error = completed.Exception?.InnerExceptions.FirstOrDefault()
                         ?? new SocketException((int)SocketError.HostNotFound);
                     winner.TrySetException(error);

@@ -76,7 +76,7 @@
                 x:Uid="UseDataFilePageLoadDatafile"
                 IsEnabled="{x:Bind ViewModel.LoadFileViewModel.DatafileBTNActive,Mode=OneWay}"
                 Content="~UseDataFilePageLoadDatafile.Content"
-                Command="{x:Bind ViewModel.LoadFileViewModel.SetAndCheckLocalDatafileCommand}"
+                Command="{x:Bind ViewModel.LoadFileViewModel.SetAndCreateLocalDatafileCommand}"
                 Style="{StaticResource AccentButtonStyle}"/>
 
             </StackPanel>

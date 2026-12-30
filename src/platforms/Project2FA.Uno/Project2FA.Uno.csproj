@@ -16,7 +16,7 @@
     <!-- Package Publisher -->
     <ApplicationPublisher>Jan Philipp Weber</ApplicationPublisher>
     <!-- Package Description -->
-    <Description>Project2FA.Uno powered by Uno Platform.</Description>
+    <Description>Project2FA.Uno powered by Uno Platform.</Description>	  
 
     <!--
       UnoFeatures let's you quickly add and manage implicit package references based on the features you want to use.
@@ -38,33 +38,12 @@
   </PropertyGroup>
 
 	<PropertyGroup>
-		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' and '$(Configuration)' == 'Release' ">true</PublishAot>
-		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release' ">true</PublishAot>
+		<!--<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' and '$(Configuration)' == 'Release' ">true</PublishAot>
+-->		<PublishAot Condition=" $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release' ">true</PublishAot>
 		<!-- repeat for any other platforms that Native AOT should be enabled on… -->
 	</PropertyGroup>
 
-	<!-- Android RuntimeIdentifier Configuration for AOT --><!--
-	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
-		<RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-		--><!-- Disable HotDesign for Android to avoid NativeAOT compatibility issues with Anthropic.SDK.dll --><!--
-		<UnoDisableHotDesign>true</UnoDisableHotDesign>
-	</PropertyGroup>-->
 
-  <!-- Android RuntimeIdentifier Configuration for AOT -->
-  <!--<PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
-	--><!-- Enable Full AOT Compilation for Release builds --><!--
-	<RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
-	--><!-- Use interpreter for Debug builds for faster development --><!--
-	<UseInterpreter Condition="'$(Configuration)' == 'Debug'">true</UseInterpreter>
-	--><!-- Enable Trimming for Release builds to reduce APK size --><!--
-	<PublishTrimmed Condition="'$(Configuration)' == 'Release'">true</PublishTrimmed>
-	<TrimMode Condition="'$(Configuration)' == 'Release'">full</TrimMode>
-	--><!-- Android Linking Mode --><!--
-	<AndroidLinkMode Condition="'$(Configuration)' == 'Release'">Full</AndroidLinkMode>
-	<AndroidLinkMode Condition="'$(Configuration)' == 'Debug'">None</AndroidLinkMode>
-	--><!-- Optional: Enable LLVM for better performance (uncomment if needed) --><!--
-	 <EnableLLVM>true</EnableLLVM> 
-  </PropertyGroup>-->
 
   <!-- Trimming Protection: Preserve assemblies and types that use Reflection -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
@@ -81,9 +60,6 @@
 
   <!-- iOS/macOS Trimming Protection -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-ios'">
-	<!--<TrimmerRootAssembly Include="DryIoc">
-	  <RootMode>All</RootMode>
-	</TrimmerRootAssembly>-->
 	<TrimmerRootAssembly Include="BiometryService">
 	  <RootMode>All</RootMode>
 	</TrimmerRootAssembly>
@@ -112,15 +88,16 @@
 
 	<ItemGroup>
 		<PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-		<PackageReference Include="CommunityToolkit.Labs.Uno.Controls.MarkdownTextBlock" Version="0.1.261223-build.2808" />
+		<PackageReference Include="CommunityToolkit.Labs.Uno.Controls.MarkdownTextBlock" Version="0.1.261228-build.2810" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-		<PackageReference Include="CommunityToolkit.Uno.Animations" Version="9.0.261223-preview1" />
-		<PackageReference Include="CommunityToolkit.Uno.Behaviors" Version="9.0.261223-preview1" />
-		<PackageReference Include="CommunityToolkit.Uno.Collections" Version="9.0.261223-preview1" />
-		<PackageReference Include="CommunityToolkit.Uno.Controls.Primitives" Version="9.0.261223-preview1" />
-		<PackageReference Include="CommunityToolkit.Uno.Controls.SettingsControls" Version="9.0.261223-preview1" />
-		<PackageReference Include="CommunityToolkit.Uno.Extensions" Version="9.0.261223-preview1" />
-		<PackageReference Include="CommunityToolkit.Uno.Triggers" Version="9.0.261223-preview1" />
+		<PackageReference Include="CommunityToolkit.Uno.Animations" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Behaviors" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Collections" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Controls.Primitives" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Controls.Segmented" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Controls.SettingsControls" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Extensions" Version="9.0.261227-build.2061" />
+		<PackageReference Include="CommunityToolkit.Uno.Triggers" Version="9.0.261227-build.2061" />
 		<!--<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />-->
 		<!--<PackageReference Include="System.Private.Uri" Version="4.3.2" />
 		<PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />-->

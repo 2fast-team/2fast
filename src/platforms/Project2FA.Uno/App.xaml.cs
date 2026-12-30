@@ -12,6 +12,7 @@ using Project2FA.ViewModels;
 using Uno.UI.HotDesign;
 #endif
 using UNOversal;
+using UNOversal.Events;
 using UNOversal.Helpers;
 using UNOversal.Ioc;
 using UNOversal.Navigation;
@@ -390,19 +391,19 @@ namespace Project2FA.UnoApp
         public override void RegisterTypes(IContainerRegistry container)
         {
             // custom services
-            container.RegisterSingleton<IDialogService, DialogService>();
-            container.RegisterSingleton<IFileService, FileService>();
-            container.RegisterSingleton<INetworkService, NetworkService>();
-            container.RegisterSingleton<ISecretService, SecretService>();
+            container.RegisterSingleton<IDialogService>(provider => new DialogService(provider));
+            container.RegisterSingleton<IFileService>(provider => new FileService(provider.Resolve<ISerializationService>()));
+            container.RegisterSingleton<INetworkService>(provider => new NetworkService(provider.Resolve<IEventAggregator>()));
+            container.RegisterSingleton<ISecretService>(provider => new SecretService(provider.Resolve<ISerializationService>()));
             container.RegisterSingleton<ISettingsHelper, SettingsHelper>();
             container.RegisterSingleton<IGestureService, GestureService>();
-            container.RegisterSingleton<ISerializationService, SerializationService>();
-            container.RegisterSingleton<ISerializationCryptoService, SerializationCryptoService>();
-            container.RegisterSingleton<ISettingsAdapter, LocalSettingsAdapter>();
+            container.RegisterSingleton<ISerializationService>(() => new SerializationService());
+            container.RegisterSingleton<ISerializationCryptoService>(() => new SerializationCryptoService());
+            container.RegisterSingleton<ISettingsAdapter>(provider => new LocalSettingsAdapter(provider.Resolve<ISerializationService>()));
             container.RegisterSingleton<IProject2FAParser, Project2FAParser>();
             container.RegisterSingleton<INetworkTimeService, NetworkTimeService>();
             //container.RegisterSingleton<IPurchaseAddOnService, PurchaseAddOnService>();
-            container.RegisterSingleton<ILoggingService, LoggingService>();
+            container.RegisterSingleton<ILoggingService>(provider => new LoggingService(provider.Resolve<IFileService>()));
             container.RegisterSingleton<IBackupImporterService, BackupImporterService>();
             container.RegisterSingleton<IAegisBackupImportService, AegisBackupImportService>();
             container.RegisterSingleton<IAndOTPBackupImportService, AndOTPBackupImportService>();
@@ -420,8 +421,6 @@ namespace Project2FA.UnoApp
             container.RegisterForNavigation<WelcomePage, WelcomePageViewModel>();
             container.RegisterForNavigation<LoadLocalViewWelcomePage, WelcomePageViewModel>();
             container.RegisterForNavigation<AccountCodePage, AccountCodePageViewModel>();
-            container.RegisterForNavigation<NewDataFilePage, NewDataFilePageViewModel>();
-            container.RegisterForNavigation<UseDataFilePage, UseDataFilePageViewModel>();
             container.RegisterForNavigation<SettingPage, SettingPageViewModel>();
 
             //containerRegistry.RegisterForNavigation<AppAboutPage, AppAboutPageViewModel>();
@@ -445,14 +444,17 @@ namespace Project2FA.UnoApp
 
             //contentdialogs and view-models
             container.RegisterDialog<AddAccountContentDialog, AddAccountContentDialogViewModel>();
+            //container.RegisterDialog<ImportBackupContentDialog, ImportBackupContentDialogViewModel>();
             container.RegisterDialog<ChangeDatafilePasswordContentDialog, ChangeDatafilePasswordContentDialogViewModel>();
-
+            container.RegisterDialog<EditAccountContentDialog, EditAccountContentDialogViewModel>();
             container.RegisterDialog<RateAppContentDialog>();
             container.RegisterDialog<UpdateDatafileContentDialog, UpdateDatafileContentDialogViewModel>();
             container.RegisterDialog<UseDatafileContentDialog, UseDatafileContentDialogViewModel>();
             container.RegisterDialog<WebViewDatafileContentDialog, WebViewDatafileContentDialogViewModel>();
             container.RegisterDialog<DisplayQRCodeContentDialog, DisplayQRCodeContentDialogViewModel>();
-            //containerRegistry.RegisterDialog<TutorialContentDialog, TutorialContentDialogViewModel>();
+            container.RegisterDialog<ManageCategoriesContentDialog, ManageCategoriesContentDialogViewModel>();
+            //container.RegisterDialog<InAppPaymentContentDialog, InAppPaymentContentDialogViewModel>();
+            container.RegisterDialog<WebDAVAuthContentDialog, WebDAVAuthContentDialogViewModel>();
         }
     }
 }

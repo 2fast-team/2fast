@@ -1,18 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
+﻿using Microsoft.UI.Xaml.Input;
+using Project2FA.Repository.Models;
 using Project2FA.ViewModels;
+using WebDAVClient.Types;
 
 namespace Project2FA.Uno.Views;
 
@@ -23,7 +12,49 @@ public sealed partial class WebViewDatafileContentDialog : ContentDialog
     public WebViewDatafileContentDialog()
     {
         this.InitializeComponent();
-        // Refresh x:Bind when the DataContext changes.
-        DataContextChanged += (s, e) => Bindings.Update();
+    }
+
+    private void WebDAVItemTemplate_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement).DataContext is ResourceInfoModel resourceInfo)
+        {
+            NavigateToDirectory(resourceInfo);
+        }
+    }
+
+    private void WebDAVFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is ResourceInfoModel resourceInfo)
+        {
+            NavigateToDirectory(resourceInfo);
+        }
+    }
+
+    private void NavigateToDirectory(ResourceInfoModel resourceInfo)
+    {
+        if (!resourceInfo.IsDirectory)
+        {
+            return;
+        }
+
+        ViewModel.Directory.PathStack.Add(new PathInfoModel
+        {
+            ResourceInfo = resourceInfo,
+            PathIndex = ViewModel.Directory.GetPathDepth + 1
+        });
+        ViewModel.Directory.SelectedPathIndex = ViewModel.Directory.GetPathDepth;
+    }
+
+    private void ContentDialog_SecondaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    {
+    }
+
+    private void BreadcrumbBar_ItemClicked(Microsoft.UI.Xaml.Controls.BreadcrumbBar sender, Microsoft.UI.Xaml.Controls.BreadcrumbBarItemClickedEventArgs args)
+    {
+        if (args.Item is PathInfoModel model)
+        {
+            // set the new index => load and navigate to the new index
+            ViewModel.Directory.SelectedPathIndex = model.PathIndex;
+        }
     }
 }

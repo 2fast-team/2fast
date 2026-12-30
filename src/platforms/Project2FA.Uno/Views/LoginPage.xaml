@@ -21,7 +21,6 @@
         <utu:NavigationBar 
             Grid.Row="0"
             utu:SafeArea.Insets="Top"
-            MainCommandMode="Action"
             Background="{ThemeResource TwoFABackgroundBrush}"
             Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}">
             <utu:NavigationBar.Content>
@@ -30,12 +29,6 @@
                     x:Uid="LoginPageTitle"
                     Style="{StaticResource ShellHeaderTitleTextBlockStyle}"/>
             </utu:NavigationBar.Content>
-            <utu:NavigationBar.MainCommand>
-                <AppBarButton 
-                    Content="#Back" 
-                    Visibility="Collapsed"
-                    Foreground="{ThemeResource  SystemAccentColor}" />
-            </utu:NavigationBar.MainCommand>
         </utu:NavigationBar>
 
         <!--for debug-->

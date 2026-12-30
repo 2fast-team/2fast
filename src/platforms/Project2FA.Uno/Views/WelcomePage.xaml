@@ -71,17 +71,17 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <BreadcrumbBar
-                        Grid.Row="0"
-                        x:Name="NavigationBreadcrumbBar"
-                        Margin="28,40,0,0"
-                        ItemsSource="{x:Bind ViewModel.BreadcrumbNavigationList, Mode=OneWay}"
-                        ItemClicked="NavigationBreadcrumbBar_ItemClicked">
+                Grid.Row="0"
+                x:Name="NavigationBreadcrumbBar"
+                Margin="16,40,0,0"
+                ItemsSource="{x:Bind ViewModel.BreadcrumbNavigationList, Mode=OneWay}"
+                ItemClicked="NavigationBreadcrumbBar_ItemClicked">
                 <BreadcrumbBar.ItemTemplate>
                     <DataTemplate x:DataType="models:BreadcrumbNavigationModel">
                         <TextBlock
                             ToolTipService.ToolTip="{x:Bind Name}"
                             AutomationProperties.Name="{x:Bind Name}"
-                            FontSize="28"
+                            FontSize="16"
                             FontWeight="SemiBold"
                             Text="{x:Bind Name}" />
                     </DataTemplate>

@@ -699,10 +699,7 @@ Placement="Bottom">
             Grid.Row="0"
             utu:SafeArea.Insets="Top"
             Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
-            Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
-            MainCommandMode="Action"
-            
-            DefaultLabelPosition="Collapsed">
+            Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}">
             <utu:NavigationBar.Resources>
                 <Style TargetType="MenuFlyoutPresenter">
                     <Setter Target="Background" Value="{ThemeResource ApplicationPageBackgroundThemeBrush}"/>

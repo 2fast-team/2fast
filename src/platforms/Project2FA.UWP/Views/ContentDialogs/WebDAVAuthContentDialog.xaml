@@ -68,7 +68,7 @@
                 <TextBlock
                     x:Uid="WebDAVAuthSuccessText"
                     HorizontalAlignment="Center"
-                    Text="Login successful!"/>
+                    Text="~WebDAVAuthSuccessText.Text"/>
             </StackPanel>
 
         </StackPanel>

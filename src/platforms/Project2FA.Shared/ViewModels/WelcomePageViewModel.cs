@@ -60,7 +60,7 @@ namespace Project2FA.ViewModels
 
         public NewDataFilePageViewModel NewFileViewModel;
 
-        public UseDataFilePageViewModel LoadFileViewModel;
+        public LoadDataFilePageViewModel LoadFileViewModel;
 
         public WelcomePageViewModel()
         {
@@ -75,7 +75,7 @@ namespace Project2FA.ViewModels
                 App.Current.Container.Resolve<ISecretService>(),
                 App.Current.Container.Resolve<ILoggingService>());
 
-            LoadFileViewModel = new UseDataFilePageViewModel(
+            LoadFileViewModel = new LoadDataFilePageViewModel(
                 App.Current.Container.Resolve<IFileService>(),
                 App.Current.Container.Resolve<ISerializationService>(),
                 App.Current.Container.Resolve<ISerializationCryptoService>(),

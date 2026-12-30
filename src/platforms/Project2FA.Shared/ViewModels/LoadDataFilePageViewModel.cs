@@ -21,8 +21,7 @@ using UNOversal.Services.Logging;
 using Project2FA.Services;
 using UNOversal.Services.Serialization;
 using Project2FA.Core.Services.Crypto;
-
-
+using Project2FA.Core;
 
 #if WINDOWS_UWP
 using Project2FA.UWP;
@@ -48,11 +47,13 @@ namespace Project2FA.ViewModels
 #if !WINDOWS_UWP
     [Bindable]
 #endif
-    public partial class UseDataFilePageViewModel : DatafileViewModelBase, IConfirmNavigationAsync
+    public partial class LoadDataFilePageViewModel : DatafileViewModelBase, IConfirmNavigationAsync
     {
         public ICommand UseDatafileCommand { get;}
-        public ICommand SetAndCheckLocalDatafileCommand { get; }
-        public ICommand SetAndCheckWebDAVDatafileCommand { get; }
+        public ICommand SetAndCreateLocalDatafileCommand { get; private set; }
+        public ICommand SetAndCreateWebDAVDatafileCommand { get; private set; }
+
+        public ICommand WebDAVFlowLoginCommand { get; private set; }
 
         private IFileService FileService { get; }
         private INetworkService NetworkService { get; }
@@ -67,7 +68,7 @@ namespace Project2FA.ViewModels
         /// <summary>
         /// Constructor to start the datafile selector
         /// </summary>
-        public UseDataFilePageViewModel(
+        public LoadDataFilePageViewModel(
             IFileService fileService,
             ISerializationService serializationService,
             ISerializationCryptoService serializationCryptoService,
@@ -107,22 +108,28 @@ namespace Project2FA.ViewModels
                 await SetLocalFile(true); //change path is true
             });
 
-            SetAndCheckLocalDatafileCommand = new AsyncRelayCommand(async () =>
+            SetAndCreateLocalDatafileCommand = new AsyncRelayCommand(async () =>
             {
                 await SetAndCheckLocalDatafile();
             });
 
-
-            WebDAVLoginCommand = new AsyncRelayCommand(async () =>
-            {
-                await WebDAVLogin(false);
-            });
-
-
-            SetAndCheckWebDAVDatafileCommand = new AsyncRelayCommand(async () =>
+            SetAndCreateWebDAVDatafileCommand = new AsyncRelayCommand(async () =>
             {
                 await SetAndCheckLocalDatafile(true);
             });
+
+            CheckServerAddressCommand = new AsyncRelayCommand(CheckServerStatus);
+
+            WebDAVLoginCommand = new AsyncRelayCommand(WebDAVLoginCommandTask);
+
+            WebDAVFlowLoginCommand = new AsyncRelayCommand(async () => await WebDAVFlowLoginCommandTask(false));
+        }
+
+
+
+        private async Task WebDAVLoginCommandTask()
+        {
+            await WebDAVLogin(false);
         }
 
         /// <summary>
@@ -132,7 +139,7 @@ namespace Project2FA.ViewModels
         {
             if (ChoosenOneWebDAVFile != null)
             {
-                IsWebDAVCreationButtonEnable = !string.IsNullOrWhiteSpace(Password);
+                DatafileBTNActive = WebDAVIsSuccessLogin && !string.IsNullOrEmpty(Password);
             }
             else
             {

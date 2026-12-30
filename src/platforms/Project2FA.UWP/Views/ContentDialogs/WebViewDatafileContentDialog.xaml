@@ -10,6 +10,7 @@
     xmlns:lottie="using:CommunityToolkit.WinUI.Lottie"
     xmlns:wctc="using:CommunityToolkit.WinUI.Controls"
     xmlns:unocontrols="using:Project2FA.Controls"
+    xmlns:media="using:CommunityToolkit.WinUI.Media"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
     Height="{StaticResource ContentDialogMaxHeight}"
@@ -23,7 +24,7 @@
 
     <ContentDialog.Resources>
         <ResourceDictionary>
-            <DataTemplate x:Name="WebDAVItemTemplate" x:DataType="models:WebDAVFileOrFolderModel">
+            <DataTemplate x:Key="WebDAVItemTemplate" x:DataType="models:WebDAVFileOrFolderModel">
                 <Grid
                     DoubleTapped="WebDAVItemTemplate_DoubleTapped" 
                     Background="Transparent">
@@ -94,7 +95,7 @@
                 </Grid>
             </DataTemplate>
 
-            <DataTemplate x:Name="ShimmerTemplate">
+            <DataTemplate x:Key="ShimmerTemplate">
                 <UserControl
                     x:Name="Root" 
                     HorizontalAlignment="Stretch"
@@ -209,13 +210,26 @@
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+
+        <Image 
+            Grid.RowSpan="3"
+    Source="{x:Bind ViewModel.WebDAVServerBackgroundUrl, Mode=OneWay}"
+    Stretch="UniformToFill"/>
+
+        <Border
+            Grid.RowSpan="3"
+            Background="{ThemeResource TranslucentBackgroundMediumBrush}">
+            <Border>
+                <Border.Background>
+                    <media:BackdropBlurBrush Amount="1" />
+                </Border.Background>
+            </Border>
+        </Border>
         <Grid>
-            <!--<Image 
-                MaxHeight="120"
-                Source="{x:Bind ViewModel.WebDAVServerBackgroundUrl, Mode=OneWay}"
-                Stretch="UniformToFill"/>-->
+            
             <TextBlock
                 FontSize="28"
+                FontWeight="Bold"
                 Text="{x:Bind ViewModel.WebDAVProductName, Mode=OneWay}" 
                 HorizontalAlignment="Center" 
                 VerticalAlignment="Center"/>

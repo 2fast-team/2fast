@@ -61,6 +61,9 @@ namespace Project2FA.ViewModels
 
         private bool _isOwnCloudServer;
 
+        private bool _selectWebDAV;
+        private bool _webDAVIsSuccessLogin;
+
         public ICommand PrimaryButtonCommand { get; internal set; }
         public ICommand ChangePathCommand { get; internal set; }
         public ICommand ConfirmErrorCommand { get; internal set; }
@@ -325,15 +328,82 @@ namespace Project2FA.ViewModels
             }
         }
 
-        public void ChooseWebDAV()
+        /// <summary>
+        /// Checks the web dav login credentials and opens the folder/file selection dialog
+        /// </summary>
+        /// <param name="createDatafileCase"></param>
+        /// <returns></returns>
+        public async Task WebDAVFlowLoginCommandTask(bool createDatafileCase)
         {
-            if (SecretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress") != string.Empty)
+            WebDAVIsSuccessLogin = false;
+
+            var savedServerAddress = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress");
+            var savedUsername = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDUsername");
+            var savedPassword = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDPassword");
+            bool hasSavedCredentials =
+                !string.IsNullOrWhiteSpace(savedServerAddress) &&
+                !string.IsNullOrWhiteSpace(savedUsername) &&
+                !string.IsNullOrWhiteSpace(savedPassword);
+
+            if (hasSavedCredentials)
             {
-                //ServerAddress = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress");
-                WebDAVPassword = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDPassword");
-                Username = SecretService.Helper.ReadSecret(Constants.ContainerName, "WDUsername");
-                //WebDAVLoginRequiered = false;
-                //WebDAVDatafilePropertiesExpanded = true;
+                ServerAddress = savedServerAddress;
+                Username = savedUsername;
+                WebDAVPassword = savedPassword;
+                WebDAVIsSuccessLogin = await CheckLoginAsync();
+            }
+
+            if (!WebDAVIsSuccessLogin)
+            {
+                var dialog = new WebDAVAuthContentDialog();
+#if !WINDOWS_UWP
+                dialog.XamlRoot = Window.Current.Content.XamlRoot;
+#endif
+                var param = new DialogParameters();
+                param.Add("serverAddress", string.IsNullOrWhiteSpace(ServerAddress) ? savedServerAddress : ServerAddress);
+                // Login Flow v2 is a Nextcloud-only feature. On Nextcloud the external
+                // flow starts automatically; ownCloud falls back to the embedded WebView (v1).
+                param.Add("autoStartFlowV2", IsNextcloudServer);
+                param.Add("IsOwnCloudServer", IsOwnCloudServer);
+                await DialogService.ShowDialogAsync(dialog, param);
+
+                if (dialog.ViewModel?.IsSuccessFlag == true)
+                {
+                    WebDAVIsSuccessLogin = true;
+                }
+            }
+
+            if (!WebDAVIsSuccessLogin)
+            {
+                return;
+            }
+
+            if (WebDAVIsSuccessLogin)
+            {
+                var webdavDialog = new WebViewDatafileContentDialog();
+                var dataFileParams = new DialogParameters();
+#if !WINDOWS_UWP
+                webdavDialog.XamlRoot = Window.Current.Content.XamlRoot;
+#endif
+                if(createDatafileCase)
+                {
+                    dataFileParams.Add("CreateDatafileCase", true);
+                }
+                dataFileParams.Add("IsNextcloudServer", IsNextcloudServer);
+                dataFileParams.Add("IsOwnCloudServer", IsOwnCloudServer);
+                var result = await DialogService.ShowDialogAsync(webdavDialog, dataFileParams);
+                switch (result)
+                {
+                    case ContentDialogResult.None:
+                        break;
+                    case ContentDialogResult.Primary:
+                        ChoosenOneWebDAVFile = webdavDialog.ViewModel.SelectedItem;
+                        break;
+                    case ContentDialogResult.Secondary:
+                        break;
+                    default:
+                        break;
+                }
             }
         }
 
@@ -578,6 +648,18 @@ namespace Project2FA.ViewModels
                     OnPropertyChanged(nameof(ErrorVisibility));
                 }
             }
+        }
+
+        public bool WebDAVIsSuccessLogin
+        {
+            get => _webDAVIsSuccessLogin;
+            set => SetProperty(ref _webDAVIsSuccessLogin, value);
+        }
+
+        public bool SelectWebDAV
+        {
+            get => _selectWebDAV;
+            set => SetProperty(ref _selectWebDAV, value);
         }
 
         public Visibility ErrorVisibility => ShowError ? Visibility.Visible : Visibility.Collapsed;

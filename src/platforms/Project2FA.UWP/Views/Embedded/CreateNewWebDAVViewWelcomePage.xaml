@@ -231,10 +231,6 @@
                         Content="~NewDatafilePageCreateFileBTN.Content" 
                         HorizontalAlignment="Center"/>
                 </StackPanel>
-
-                
-
-                
             </StackPanel>
         </ScrollViewer>
     </Grid>

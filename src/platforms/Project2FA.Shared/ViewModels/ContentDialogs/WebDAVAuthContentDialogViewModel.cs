@@ -223,6 +223,7 @@ namespace Project2FA.ViewModels
                             OnPropertyChanged(nameof(IsPolling));
                             OnPropertyChanged(nameof(IsPollingInverse));
                             OnPropertyChanged(nameof(IsSuccess));
+                            // TODO auto hide the dialog
                             return;
                         }
                     }

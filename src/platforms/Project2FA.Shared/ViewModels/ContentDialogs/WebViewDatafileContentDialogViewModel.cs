@@ -29,6 +29,10 @@ namespace Project2FA.ViewModels
         private bool _isLoading;
         private bool _chooseItemPossible;
         private bool _createDatafileCase;
+
+        private bool _isNextcloudServer;
+
+        private bool _isOwnCloudServer;
         private string _title;
         private string _webDAVProductName;
         private WebDAVFileOrFolderModel _selectedItem;
@@ -55,10 +59,19 @@ namespace Project2FA.ViewModels
         public void Initialize(IDialogParameters parameters)
         {
             parameters.TryGetValue<bool>("CreateDatafileCase", out _createDatafileCase);
-            if (parameters.TryGetValue<Status>("Status", out Status result))
+            parameters.TryGetValue<bool>("IsNextcloudServer", out _isNextcloudServer);
+            parameters.TryGetValue<bool>("IsOwnCloudServer", out _isOwnCloudServer);
+
+            if(_isNextcloudServer || _isOwnCloudServer)
             {
-                LoadProperties(result);
+                string serviceName = _isNextcloudServer == true ? "Nextcloud" : "ownCloud";
+                LoadProperties(serviceName);
             }
+
+            //if (parameters.TryGetValue<Status>("Status", out Status result))
+            //{
+            //    LoadProperties(result);
+            //}
             Title = _createDatafileCase ? 
                 Strings.Resources.WebViewDatafileContentDialogChooseFolder : 
                 Strings.Resources.WebViewDatafileContentDialogChooseFile;
@@ -68,9 +81,9 @@ namespace Project2FA.ViewModels
             StartLoading(_createDatafileCase);
         }
 
-        private void LoadProperties(Status result)
+        private void LoadProperties(string serviceName)
         {
-            WebDAVProductName = result.Productname;
+            WebDAVProductName = serviceName;
             ISecretService secretService = App.Current.Container.Resolve<ISecretService>();
             WebDAVServerBackgroundUrl = secretService.Helper.ReadSecret(Constants.ContainerName, "WDServerAddress") + "/index.php/apps/theming/image/background";
         }
@@ -102,10 +115,12 @@ namespace Project2FA.ViewModels
             get => _selectedItem;
             set
             {
+                // If we are in create datafile case and the new value is null and we have a selected item, we don't want to set it to null.
                 if (_createDatafileCase && value is null && _selectedItem != null)
                 {
                     return;
                 }
+
                 if (SetProperty(ref _selectedItem, value))
                 {
                     bool notvalid = false;
@@ -113,7 +128,7 @@ namespace Project2FA.ViewModels
                     {
                         if (value.ContentType != null)
                         {
-                            if (value.Name.Contains("2fa"))
+                            if (value.Name.EndsWith("2fa"))
                             {
                                 ChooseItemPossible = true;
                             }

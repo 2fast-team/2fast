@@ -24,6 +24,7 @@ using Windows.UI.ViewManagement;
 using Project2FA.Core.Utils;
 using System.Web;
 using System.Linq;
+using System.Runtime.InteropServices;
 using UNOversal.Ioc;
 using UNOversal.Services.Logging;
 using Project2FA.Utils;
@@ -167,7 +168,16 @@ namespace Project2FA.ViewModels
 #if WINDOWS_UWP
             _cameraHelper = new CameraHelper();
 
-            CameraSourceGroup.AddRange(await CameraHelper.GetFrameSourceGroupsAsync());
+            try
+            {
+                CameraSourceGroup.AddRange(await CameraHelper.GetFrameSourceGroupsAsync());
+            }
+            catch (COMException exc) when (exc.HResult == unchecked((int)0x80040154))
+            {
+                NoCameraFound = true;
+                await LoggingService.LogException(exc, SettingsService.Instance.LoggingSetting);
+                return;
+            }
 
             if (CameraSourceGroup.Count > 0)
             {

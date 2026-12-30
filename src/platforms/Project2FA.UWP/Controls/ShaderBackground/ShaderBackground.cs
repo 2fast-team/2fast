@@ -185,13 +185,6 @@ namespace DevWinUI
                 Renderers.CollectionChanged -= OnRenderersChanged;
 
                 TearDownCanvas();
-
-                _edgeFadeMaskRenderer.Dispose();
-
-                foreach (var renderer in Renderers)
-                {
-                    renderer.Dispose();
-                }
                 Renderers.Clear();
             }
 

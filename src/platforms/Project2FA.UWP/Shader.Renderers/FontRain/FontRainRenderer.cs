@@ -30,6 +30,19 @@ namespace DevWinUI
         private float _cachedLayoutCellH;
         private string[]? _glyphStrings;
 
+        // Stable random seeds are cached by grid dimensions and reused across animation frames.
+        private float[]? _columnSeedCache;
+        private float[]? _columnSeed2Cache;
+        private float[]? _streamLengthSeedCache;
+        private float[]? _streamLengthSeed2Cache;
+        private float[]? _cellFlickerSeedCache;
+        private int _cachedRenderCols = -1;
+        private int _cachedRenderRows = -1;
+        private CanvasRenderTarget? _glyphAtlas;
+        private float _cachedAtlasCellW;
+        private float _cachedAtlasCellH;
+        private float _cachedAtlasDpi;
+
         public override void CreateResources(CanvasAnimatedControl sender, CanvasCreateResourcesEventArgs args)
         {
             Dispose();
@@ -89,8 +102,8 @@ namespace DevWinUI
                 || _cachedFormatFontFamily != fontFamily
                 || _cachedFormatFontSize != fontSize)
             {
-                _cachedTextFormat?.Dispose();
                 InvalidateGlyphLayouts();
+                _cachedTextFormat?.Dispose();
                 _cachedTextFormat = new CanvasTextFormat
                 {
                     FontFamily = fontFamily,
@@ -106,6 +119,15 @@ namespace DevWinUI
         }
 
         private void InvalidateGlyphLayouts()
+        {
+            // Font metrics and glyph changes invalidate both layouts and their rendered atlas.
+            _glyphAtlas?.Dispose();
+            _glyphAtlas = null;
+
+            ReleaseGlyphLayouts();
+        }
+
+        private void ReleaseGlyphLayouts()
         {
             if (_glyphLayouts != null)
             {
@@ -151,6 +173,90 @@ namespace DevWinUI
             return _glyphLayouts[charIndex]!;
         }
 
+        private CanvasRenderTarget GetOrCreateGlyphAtlas(
+            ICanvasResourceCreatorWithDpi device, float cellW, float cellH, CanvasTextFormat fmt)
+        {
+            if (_glyphAtlas != null
+                && _cachedAtlasCellW == cellW
+                && _cachedAtlasCellH == cellH
+                && _cachedAtlasDpi == device.Dpi)
+                return _glyphAtlas;
+
+            _glyphAtlas?.Dispose();
+            _glyphAtlas = null;
+
+            var atlas = new CanvasRenderTarget(device, cellW * matrixRainGlyphs.Length, cellH);
+            var created = false;
+            try
+            {
+                // Store white glyph masks so each frame can apply its own color and alpha in one sprite batch.
+                using (var atlasSession = atlas.CreateDrawingSession())
+                {
+                    atlasSession.Clear(Windows.UI.Colors.Transparent);
+                    for (int i = 0; i < matrixRainGlyphs.Length; i++)
+                    {
+                        var layout = GetOrCreateGlyphLayout(device, i, cellW, cellH, fmt);
+                        var offset = _glyphOffsets![i];
+                        atlasSession.DrawTextLayout(layout, i * cellW + offset.X, offset.Y, Windows.UI.Colors.White);
+                    }
+                }
+
+                // Text layouts are only needed while baking the atlas, so release them once it is ready.
+                ReleaseGlyphLayouts();
+                _cachedAtlasCellW = cellW;
+                _cachedAtlasCellH = cellH;
+                _cachedAtlasDpi = device.Dpi;
+                _glyphAtlas = atlas;
+                created = true;
+                return atlas;
+            }
+            finally
+            {
+                if (!created)
+                    atlas.Dispose();
+            }
+        }
+
+        private static bool SupportsGlyphAtlas(string glyphs)
+        {
+            // Keep color-font and non-ASCII glyphs on the original text path to preserve their rendering.
+            if (glyphs.Length < 36)
+                return false;
+
+            foreach (char glyph in glyphs)
+            {
+                if (glyph > 0x7F)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void EnsureRenderCaches(int cols, int rows)
+        {
+            if (_cachedRenderCols == cols && _cachedRenderRows == rows)
+                return;
+
+            _columnSeedCache = new float[cols];
+            _columnSeed2Cache = new float[cols];
+            _streamLengthSeedCache = new float[cols];
+            _streamLengthSeed2Cache = new float[cols];
+            _cellFlickerSeedCache = new float[cols * rows];
+            _cachedRenderCols = cols;
+            _cachedRenderRows = rows;
+
+            for (int x = 0; x < cols; x++)
+            {
+                _columnSeedCache[x] = Hash11(x * 73.1f + 19.7f);
+                _columnSeed2Cache[x] = Hash11(x * 131.7f + 5.3f);
+                _streamLengthSeedCache[x] = Hash11(x * 47.3f);
+                _streamLengthSeed2Cache[x] = Hash11(x * 23.9f);
+
+                for (int y = 0; y < rows; y++)
+                    _cellFlickerSeedCache[y * cols + x] = Hash11(x + y * 57.0f);
+            }
+        }
+
         public override void Draw(ICanvasAnimatedControl sender, CanvasAnimatedDrawEventArgs args)
         {
             if (!isEnabled) return;
@@ -170,6 +276,13 @@ namespace DevWinUI
                 int cols = (int)MathF.Ceiling(width / cellW);
                 int rows = (int)MathF.Ceiling(height / cellH);
 
+                EnsureRenderCaches(cols, rows);
+                var columnSeeds = _columnSeedCache!;
+                var columnSeeds2 = _columnSeed2Cache!;
+                var streamLengthSeeds = _streamLengthSeedCache!;
+                var streamLengthSeeds2 = _streamLengthSeed2Cache!;
+                var cellFlickerSeeds = _cellFlickerSeedCache!;
+
                 var textFormat = GetOrCreateTextFormat();
 
                 // Precompute center for breathing transform
@@ -177,97 +290,140 @@ namespace DevWinUI
                 ApplyBreathingTransform(ds, center, isBreathingEffectEnabled);
                 var baseColor = new float3(matrixRainColor.R / 255f, matrixRainColor.G / 255f, matrixRainColor.B / 255f);
 
-                for (int x = 0; x < cols; x++)
+                float dpiScale = sender.Dpi / 96f;
+                float cellPixelW = cellW * dpiScale;
+                float cellPixelH = cellH * dpiScale;
+                // Fractional pixel cells need direct text rendering to retain their original subpixel placement.
+                bool canUseGlyphAtlas = SupportsGlyphAtlas(matrixRainGlyphs)
+                    && MathF.Abs(cellPixelW - MathF.Round(cellPixelW)) < 0.001f
+                    && MathF.Abs(cellPixelH - MathF.Round(cellPixelH)) < 0.001f;
+                CanvasRenderTarget? glyphAtlas = null;
+                if (canUseGlyphAtlas)
                 {
-                    float colSeed = Hash11(x * 73.1f + 19.7f);
-                    float streamSpeed = (0.5f + colSeed * 0.8f) * currentSpeed;
-                    float totalRows = rows;
-                    float headY = Frac(colSeed + _timeAccumulator * streamSpeed * 0.15f) * (totalRows + 20.0f) - 10.0f;
-                    int headRowPrimary = (int)MathF.Floor(headY);
-
-                    float colSeed2 = Hash11(x * 131.7f + 5.3f);
-                    float streamSpeed2 = (0.3f + colSeed2 * 0.5f) * currentSpeed;
-                    float headY2 = Frac(colSeed2 * 0.5f + _timeAccumulator * streamSpeed2 * 0.15f) * (totalRows + 20.0f) - 10.0f;
-                    float streamLen = 6.0f + Hash11(x * 47.3f) * 18.0f * currentDensity;
-                    float streamLen2 = 4.0f + Hash11(x * 23.9f) * 12.0f * currentDensity;
-                    int firstRow = Math.Max(0, (int)MathF.Floor(MathF.Min(headY - streamLen, headY2 - streamLen2)) + 1);
-                    int lastRow = Math.Min(rows - 1, (int)MathF.Floor(MathF.Max(headY, headY2)));
-
-                    for (int y = firstRow; y <= lastRow; y++)
+                    try
                     {
-                        float dist = headY - y;
-                        bool isHead = (y == headRowPrimary);
-                        float dist2 = headY2 - y;
-                        if ((dist < 0.0f || dist >= streamLen) && (dist2 < 0.0f || dist2 >= streamLen2)) continue;
-
-                        float brightness = 0.0f;
-                        if (dist >= 0.0f && dist < streamLen)
-                        {
-                            brightness = MathF.Pow(MathF.Abs(1.0f - dist / streamLen), 2.5f);
-                            if (dist < 1.0f) brightness = 1.0f;
-                        }
-
-                        if (dist2 >= 0.0f && dist2 < streamLen2)
-                        {
-                            float b2 = MathF.Pow(MathF.Abs(1.0f - dist2 / streamLen2), 2.5f) * 0.4f;
-                            if (dist2 < 1.0f) b2 = 0.4f;
-                            brightness = MathF.Max(brightness, b2);
-                        }
-
-                        if (brightness <= 0.001f) continue;
-
-                        int flicker = (int)MathF.Floor(_timeAccumulator * 8.0f * Hash11(x + y * 57.0f));
-                        // Use a simple hashed mix for Win2D path to ensure varied glyphs
-                        float glyphSeedVal = Hash11(x * 157.0f + y * 313.0f + flicker * 7.0f);
-                        glyphSeedVal = Frac(glyphSeedVal);
-                        int charIndex = (int)MathF.Floor(glyphSeedVal * 36.0f);
-                        char ch = matrixRainGlyphs[Math.Clamp(charIndex, 0, matrixRainGlyphs.Length - 1)];
-
-                        float px = x * cellW;
-                        float py = y * cellH;
-
-                        // Color and alpha
-                        // Head (dist < 1.0) should be white-ish; other glyphs keep the chosen color tinted by brightness.
-                        float3 finalRgb;
-                        byte finalA;
-
-                        // Only treat as head when it's the primary stream head row. This ensures exactly one
-                        // white-ish glyph per column (primary head), while brightness still includes the second stream.
-                        if (isHead)
-                        {
-                            // mix toward white like the shader: lerp(color, white, 0.85)
-                            const float whiteMix = 0.85f;
-                            finalRgb = new float3(
-                                baseColor.X * (1 - whiteMix) + 1.0f * whiteMix,
-                                baseColor.Y * (1 - whiteMix) + 1.0f * whiteMix,
-                                baseColor.Z * (1 - whiteMix) + 1.0f * whiteMix);
-                            finalA = 255;
-                        }
-                        else
-                        {
-                            // non-head: use chosen color scaled by brightness (may be influenced by either stream)
-                            finalRgb = new float3(baseColor.X * brightness, baseColor.Y * brightness, baseColor.Z * brightness);
-                            float a = (matrixRainColor.A / 255f) * brightness;
-                            finalA = (byte)Math.Max(0f, Math.Min(255f, a * 255f));
-                        }
-
-                        var col = Windows.UI.Color.FromArgb(finalA, (byte)Math.Max(0f, Math.Min(255f, finalRgb.X * 255f)), (byte)Math.Max(0f, Math.Min(255f, finalRgb.Y * 255f)), (byte)Math.Max(0f, Math.Min(255f, finalRgb.Z * 255f)));
-
-                        try
-                        {
-                            var layout = GetOrCreateGlyphLayout(sender, charIndex, cellW, cellH, textFormat);
-                            var offset = _glyphOffsets![charIndex];
-
-                            // Draw the glyph with computed color
-                            ds.DrawTextLayout(layout, px + offset.X, py + offset.Y, col);
-                        }
-                        catch (ObjectDisposedException)
-                        {
-                            return;
-                        }
-
-
+                        glyphAtlas = GetOrCreateGlyphAtlas(sender, cellW, cellH, textFormat);
                     }
+                    catch (ObjectDisposedException)
+                    {
+                        return;
+                    }
+                }
+
+                CanvasSpriteBatch? spriteBatch = glyphAtlas == null
+                    ? null
+                    : ds.CreateSpriteBatch(CanvasSpriteSortMode.None, CanvasImageInterpolation.NearestNeighbor);
+
+                try
+                {
+                    // The batch preserves glyph order while applying each cell's tint and opacity.
+                    for (int x = 0; x < cols; x++)
+                    {
+                        float colSeed = columnSeeds[x];
+                        float streamSpeed = (0.5f + colSeed * 0.8f) * currentSpeed;
+                        float totalRows = rows;
+                        float headY = Frac(colSeed + _timeAccumulator * streamSpeed * 0.15f) * (totalRows + 20.0f) - 10.0f;
+                        int headRowPrimary = (int)MathF.Floor(headY);
+
+                        float colSeed2 = columnSeeds2[x];
+                        float streamSpeed2 = (0.3f + colSeed2 * 0.5f) * currentSpeed;
+                        float headY2 = Frac(colSeed2 * 0.5f + _timeAccumulator * streamSpeed2 * 0.15f) * (totalRows + 20.0f) - 10.0f;
+                        float streamLen = 6.0f + streamLengthSeeds[x] * 18.0f * currentDensity;
+                        float streamLen2 = 4.0f + streamLengthSeeds2[x] * 12.0f * currentDensity;
+                        int firstRow = Math.Max(0, (int)MathF.Floor(MathF.Min(headY - streamLen, headY2 - streamLen2)) + 1);
+                        int lastRow = Math.Min(rows - 1, (int)MathF.Floor(MathF.Max(headY, headY2)));
+
+                        for (int y = firstRow; y <= lastRow; y++)
+                        {
+                            float dist = headY - y;
+                            bool isHead = (y == headRowPrimary);
+                            float dist2 = headY2 - y;
+                            if ((dist < 0.0f || dist >= streamLen) && (dist2 < 0.0f || dist2 >= streamLen2)) continue;
+
+                            float brightness = 0.0f;
+                            if (dist >= 0.0f && dist < streamLen)
+                            {
+                                brightness = MathF.Pow(MathF.Abs(1.0f - dist / streamLen), 2.5f);
+                                if (dist < 1.0f) brightness = 1.0f;
+                            }
+
+                            if (dist2 >= 0.0f && dist2 < streamLen2)
+                            {
+                                float b2 = MathF.Pow(MathF.Abs(1.0f - dist2 / streamLen2), 2.5f) * 0.4f;
+                                if (dist2 < 1.0f) b2 = 0.4f;
+                                brightness = MathF.Max(brightness, b2);
+                            }
+
+                            if (brightness <= 0.001f) continue;
+
+                            int flicker = (int)MathF.Floor(_timeAccumulator * 8.0f * cellFlickerSeeds[y * cols + x]);
+                            // Use a simple hashed mix for Win2D path to ensure varied glyphs
+                            float glyphSeedVal = Hash11(x * 157.0f + y * 313.0f + flicker * 7.0f);
+                            glyphSeedVal = Frac(glyphSeedVal);
+                            int charIndex = (int)MathF.Floor(glyphSeedVal * 36.0f);
+                            float px = x * cellW;
+                            float py = y * cellH;
+
+                            // Color and alpha
+                            // Head (dist < 1.0) should be white-ish; other glyphs keep the chosen color tinted by brightness.
+                            float3 finalRgb;
+                            byte finalA;
+
+                            // Only treat as head when it's the primary stream head row. This ensures exactly one
+                            // white-ish glyph per column (primary head), while brightness still includes the second stream.
+                            if (isHead)
+                            {
+                                // mix toward white like the shader: lerp(color, white, 0.85)
+                                const float whiteMix = 0.85f;
+                                finalRgb = new float3(
+                                    baseColor.X * (1 - whiteMix) + 1.0f * whiteMix,
+                                    baseColor.Y * (1 - whiteMix) + 1.0f * whiteMix,
+                                    baseColor.Z * (1 - whiteMix) + 1.0f * whiteMix);
+                                finalA = 255;
+                            }
+                            else
+                            {
+                                // non-head: use chosen color scaled by brightness (may be influenced by either stream)
+                                finalRgb = new float3(baseColor.X * brightness, baseColor.Y * brightness, baseColor.Z * brightness);
+                                float a = (matrixRainColor.A / 255f) * brightness;
+                                finalA = (byte)Math.Max(0f, Math.Min(255f, a * 255f));
+                            }
+
+                            var col = Windows.UI.Color.FromArgb(finalA, (byte)Math.Max(0f, Math.Min(255f, finalRgb.X * 255f)), (byte)Math.Max(0f, Math.Min(255f, finalRgb.Y * 255f)), (byte)Math.Max(0f, Math.Min(255f, finalRgb.Z * 255f)));
+
+                            if (spriteBatch != null)
+                            {
+                                var tint = new Vector4(col.R / 255f, col.G / 255f, col.B / 255f, col.A / 255f);
+                                var sourceRect = new Windows.Foundation.Rect(charIndex * cellW, 0, cellW, cellH);
+                                var destRect = new Windows.Foundation.Rect(px, py, cellW, cellH);
+                                spriteBatch.DrawFromSpriteSheet(glyphAtlas!, destRect, sourceRect, tint);
+                            }
+                            else
+                            {
+                                // Unsupported glyph sets keep the original Win2D text-rendering behavior.
+                                try
+                                {
+                                    var layout = GetOrCreateGlyphLayout(sender, charIndex, cellW, cellH, textFormat);
+                                    var offset = _glyphOffsets![charIndex];
+
+                                    // Draw the glyph with computed color
+                                    ds.DrawTextLayout(layout, px + offset.X, py + offset.Y, col);
+                                }
+                                catch (ObjectDisposedException)
+                                {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+                finally
+                {
+                    spriteBatch?.Dispose();
                 }
 
                 ResetTransform(ds, isBreathingEffectEnabled);
@@ -298,10 +454,17 @@ namespace DevWinUI
 
         public override void Dispose()
         {
+            InvalidateGlyphLayouts();
             _cachedTextFormat?.Dispose();
             _cachedTextFormat = null;
-            InvalidateGlyphLayouts();
             _glyphStrings = null;
+            _columnSeedCache = null;
+            _columnSeed2Cache = null;
+            _streamLengthSeedCache = null;
+            _streamLengthSeed2Cache = null;
+            _cellFlickerSeedCache = null;
+            _cachedRenderCols = -1;
+            _cachedRenderRows = -1;
             _effect?.Dispose();
             _effect = null;
         }
